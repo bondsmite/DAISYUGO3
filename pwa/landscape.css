@@ -1,0 +1,10 @@
+html,body{touch-action:pan-x pan-y;}button,a{touch-action:manipulation;}
+/* Browsers without orientation lock display a virtual landscape viewport. */
+@media(pointer:coarse) and (orientation:portrait){
+ html{width:100%;height:100%;overflow:hidden;}
+ body{position:absolute;left:100vw;top:0;transform:rotate(90deg);transform-origin:top left;width:100dvh!important;height:100dvw!important;min-height:0!important;overflow:auto;}
+ #mainMenu,#onlineModeShell{position:absolute!important;min-height:100dvw!important;}
+ #battleLayout{min-height:calc(100dvw - 76px);grid-template-columns:minmax(0,7fr) minmax(0,3fr);}
+ .pwa-dialog{max-width:85dvh;max-height:85dvw;width:480px;}
+ #satanEntry{position:absolute!important;}
+}
