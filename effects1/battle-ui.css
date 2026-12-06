@@ -1,0 +1,83 @@
+/* Candidate 1: match on the left (70%), log and card details on the right (30%). */
+#battleHeader{max-width:1440px;margin:12px auto 0;padding:10px 16px;background:#24374b;border:1px solid #40566e;border-radius:12px;flex-wrap:nowrap}
+#battleHeader h1{font-size:20px;color:#e8c879;white-space:nowrap}
+#battleHeader small{display:none}
+#battleHeader #turnTag{border:0;color:#edf3fa;font-size:14px;font-weight:700;text-align:center;flex:1}
+#battleHeader .actions{gap:6px;justify-content:flex-end}
+#battleHeader button{padding:7px 10px;font-size:12px;border-radius:7px}
+#battleLayout{width:100%;max-width:1440px;grid-template-columns:minmax(0,7fr) minmax(0,3fr);align-items:stretch;gap:10px;padding:10px 0 16px}
+#battleLayout .maincol,#battleLayout .sidecol{display:flex;flex-direction:column;gap:10px;min-width:0}
+#battleLayout .panel{padding:12px;border-radius:10px;background:#1b2b3b;margin:0}
+#battleLayout .maincol>.panel:first-child{padding:0;background:none;border:0}
+#battleLayout .maincol>.panel:first-child>.toprow{display:none}
+#battleLayout .toprow{margin-bottom:7px;font-size:13px}
+#battleLayout #players{grid-template-columns:repeat(var(--player-count,3),minmax(0,1fr));gap:8px}
+#battleLayout .player{border-radius:8px;background:#223348;padding:9px 10px;min-width:0}
+#battleLayout .player.active{border-color:#f0cf70;box-shadow:0 0 0 1px #f0cf70}
+#battleLayout .player.local-player h3:before{content:'自分 · ';color:#e8c879}
+#battleLayout .player h3{font-size:14px;margin:0 0 5px;overflow-wrap:anywhere}
+#battleLayout .player h3>div{font-size:10px!important;margin-bottom:2px!important}
+#battleLayout .stats{gap:4px 8px;font-size:11px;align-items:center}
+#battleLayout .stats>span{white-space:nowrap}
+#battleLayout .grave-count{border:1px solid #52667e;background:#17283a;border-radius:5px;font:inherit;color:#d6e2ef;padding:3px 6px;min-height:28px}
+#battleLayout .grave-count:hover{border-color:#e8c879;color:#ffe5a1}
+#battleLayout .cost-lights{gap:4px;margin-left:5px}
+#battleLayout .cost-light{height:9px;width:9px}
+#battleLayout .cost-light.lit{background:#f2cf6e;border-color:#ffe9a8;box-shadow:none}
+.field-heading-actions{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:wrap;min-width:0}
+#battleLayout #stateTag{font-size:11px;border:0;padding:3px;color:#ebd28f;white-space:normal}
+#fieldStatusBtn{font-size:11px;padding:5px 8px;border-radius:6px}
+#battleLayout #field{display:flex;flex-wrap:nowrap;gap:0;justify-content:flex-start;align-items:center;overflow-x:auto;overflow-y:hidden;isolation:isolate;min-height:208px;padding:12px 16px;border:0;border-radius:7px;background:#172638;scrollbar-width:thin}
+#battleLayout #field>.card{flex-shrink:0;margin-right:0;transition:transform .14s}
+#battleLayout #field>.card:first-child{margin-left:auto}
+#battleLayout #field>.card:last-child{margin-right:auto}
+#battleLayout #field>.card:hover,#battleLayout #field>.card:focus-visible{z-index:300!important;transform:translateY(-5px);outline:3px solid #ffe395}
+#battleLayout #notice:empty{display:none}
+#battleLayout #notice{font-size:12px;margin-top:6px;min-height:0}
+#battleLayout .hand-area{display:grid;grid-template-columns:minmax(0,1fr) clamp(125px,18vw,220px);align-items:center;gap:12px}
+#battleLayout .hand-cards-area{min-width:0}
+#battleLayout .hand{padding:12px 5px 8px;margin:0}
+#battleLayout .hand-play-actions{display:flex;flex-direction:column;gap:7px;margin:0;align-items:stretch}
+#battleLayout .hand-play-actions button{min-width:0;min-height:36px;width:100%;padding:8px;font-size:12px;border-radius:6px;white-space:normal}
+#battleLayout #playBtn{background:#c2a25f;border-color:#d6ba76;color:#151c23;font-size:14px}
+#battleLayout #handScroll{margin:0;height:20px}
+#battleLayout #handScroll:disabled{display:none}
+#battleLayout .maincol>.panel:last-child>p.muted{margin:6px 0 0;font-size:11px!important}
+#selectedSpellNotice{font-size:12px;color:#ffc1c6;background:#531f2b;border:1px solid #f66c7c;border-radius:6px;padding:6px 9px;margin-bottom:4px}
+#selectedSpellNotice[hidden]{display:none}
+#hand .card.spell-selected{outline:3px solid #ff344f!important;border-color:#ff344f!important;box-shadow:0 0 8px 2px #ff344f88!important;filter:none!important;z-index:40!important}
+#battleLayout .sidecol>.panel:first-child{flex:1;min-height:190px}
+#battleLayout .sidecol .toprow>strong{color:#e8c879}
+#battleLayout #log{max-height:230px;font-size:12px;line-height:1.6}
+#battleLayout .hand-detail-panel{flex:1;min-height:260px}
+#battleLayout #handPreview{padding:0;margin:8px 0 0;background:none;border:0;gap:12px;align-items:flex-start;flex-wrap:wrap}
+#battleLayout #handPreview>.card{width:126px;min-height:184px;flex:0 0 126px;padding:8px 8px 48px;gap:5px}
+#battleLayout #handPreview>.card .num{font-size:26px}
+#battleLayout #handPreview>.card .name{font-size:13px;min-height:29px}
+#battleLayout #handPreview>.card .meta{font-size:11px}
+#battleLayout #handPreview>.card .effect{display:none}
+#battleLayout #handPreview>.card .cost{width:21px;height:21px;font-size:12px}
+#battleLayout .hand-preview-info{flex:1;min-width:120px;font-size:12px;line-height:1.65;overflow-wrap:anywhere}
+#handPreviewEmpty{font-size:12px;line-height:1.7}
+#battleLayout .preview-expand{display:block;border:0;background:none;color:#e8c879;font-size:12px;padding:10px 0}
+#spellUseNotice{position:fixed;inset:0;z-index:1000020;display:flex;align-items:center;justify-content:center;background:#07101ce8;padding:12px;pointer-events:auto}
+#spellUseNotice>section{padding:20px 28px;background:#1b2b3b;border:2px solid #e8c879;border-radius:16px;max-height:95dvh;overflow:auto;text-align:center;box-shadow:0 16px 70px #0009}
+#spellUseNotice h2{font-size:clamp(18px,3vw,26px);color:#ffdf87;margin:5px 0 18px}
+.spell-announcement-player{color:#d5e0ef;font-size:14px;margin:0 0 8px}
+.spell-announcement-cards{display:flex;justify-content:center;gap:20px;text-align:left}
+.spell-announcement-cards>div>span{display:block;text-align:center;font-size:12px;color:#c8d7e8;margin-bottom:8px}
+.spell-announcement-cards .card{width:145px;min-height:210px;padding-bottom:48px;pointer-events:none}
+.spell-announcement-cards .effect{display:none}
+@media(max-width:1472px){#battleHeader{margin-left:12px;margin-right:12px}#battleLayout{padding-left:12px;padding-right:12px}}
+@media(max-width:1000px){#battleLayout .panel{padding:9px}#battleLayout .player{padding:7px}#battleLayout .player h3{font-size:12px}#battleLayout .stats{font-size:10px;gap:3px 5px}#battleLayout .hand-area{grid-template-columns:minmax(0,1fr) 125px;gap:8px}#battleHeader .actions{max-width:250px}#battleLayout #handPreview>.card{width:116px;flex-basis:116px}}
+@media(max-width:620px){#battleHeader{margin:6px 6px 0;padding:8px;flex-wrap:wrap;gap:5px}#battleHeader .actions{width:100%;max-width:none}#battleHeader #turnTag{font-size:12px}#battleLayout{grid-template-columns:minmax(0,1fr);padding:8px 6px;gap:8px}#battleLayout .maincol,#battleLayout .sidecol{gap:8px}#battleLayout #players{gap:4px}#battleLayout .player{padding:6px}#battleLayout .hand-area{grid-template-columns:minmax(0,1fr) 110px}#battleLayout .sidecol>.panel:first-child{min-height:0}#battleLayout #log{max-height:160px}#battleLayout .hand-detail-panel{min-height:0}#battleLayout #field{min-height:201px}#spellUseNotice>section{padding:14px}.spell-announcement-cards{gap:12px}.spell-announcement-cards .card{width:126px;min-height:184px}}
+
+/* OB5: use the available viewport and larger primary controls. */
+html{min-height:100%;width:100%;}body{width:100%;min-height:100dvh;max-width:none;margin:0;box-sizing:border-box;}
+#battleHeader{max-width:none;box-sizing:border-box;margin:0;padding:10px max(8px,env(safe-area-inset-right)) 10px max(8px,env(safe-area-inset-left));}
+#battleLayout{max-width:none;width:100%;box-sizing:border-box;padding:8px max(6px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left));min-height:calc(100dvh - 76px);align-items:stretch;}
+#battleLayout .maincol>.panel:last-child{flex:1;}
+#battleLayout .hand-area{grid-template-columns:minmax(0,1fr) clamp(140px,19vw,240px);}
+#battleLayout .hand-play-actions #playBtn,#battleLayout .hand-play-actions #passBtn{min-height:64px;font-size:19px;font-weight:700;padding:16px 12px;border-radius:10px;}
+.auto-sort-option{display:flex;gap:10px;align-items:center;padding:16px 4px;line-height:1.5;}.auto-sort-option input{width:22px;height:22px;flex-shrink:0;}
+@media(max-width:620px){#battleLayout .hand-area{grid-template-columns:minmax(0,1fr) 126px;}#battleLayout .hand-play-actions #playBtn,#battleLayout .hand-play-actions #passBtn{min-height:60px;font-size:18px;}#battleHeader{margin:0;}#battleLayout{padding:6px;}}
