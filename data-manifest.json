@@ -1,0 +1,786 @@
+{
+  "schema": 1,
+  "revision": "ba4b3db58e9ce8f88acc0d03f7e9fc203af95676db5f6b73707434e68ce26c76",
+  "files": [
+    {
+      "path": "effects1/allmight-effect.css",
+      "size": 556,
+      "sha256": "5f67f260119ba3caec604d0c3d55f317f47ecdcc0982283bd4539748d38f8c4e"
+    },
+    {
+      "path": "effects1/arceus-entry.css",
+      "size": 5792,
+      "sha256": "af3fd0c75ca8c8c00a3b8866116784a82e1e4b79690c7a02ce18e23227196e79"
+    },
+    {
+      "path": "effects1/arceus-entry.js",
+      "size": 3694,
+      "sha256": "d28a24a221cc55a123170e084ab53ab45bdea9e6282c83078cb65d37ad919973"
+    },
+    {
+      "path": "effects1/ava-entry.js",
+      "size": 1518,
+      "sha256": "68f936c939b7aa61d8c43b36ce19de7f17ef9f8bc79e9e7dd773df7d60cb72ad"
+    },
+    {
+      "path": "effects1/battle-ui.css",
+      "size": 8681,
+      "sha256": "dd21b136e6ff220510763e8e4b2f12c8df60442b1ee49921053872f9c4a3a68b"
+    },
+    {
+      "path": "effects1/battle-ui.js",
+      "size": 3293,
+      "sha256": "37dc7748df44ea5c847ec0a0f80009d3a58d44dafa58cbb1f9bf0259274f64be"
+    },
+    {
+      "path": "effects1/card-catalog.js",
+      "size": 78088,
+      "sha256": "8ac802727fddbcd40e71382cdca567fe81c5bf798030912eed87457f02267ea9"
+    },
+    {
+      "path": "effects1/conan.css",
+      "size": 2087,
+      "sha256": "e64c91c3ef645af950bf23ca22aaa224db1e453762f2897cb04626ba41cbf569"
+    },
+    {
+      "path": "effects1/daset-effect.js",
+      "size": 4053,
+      "sha256": "7e381c225521d3b86786466160ed3e96e64d2ba4459be41afd226d82e4a67cc0"
+    },
+    {
+      "path": "effects1/doom-entry.js",
+      "size": 2043,
+      "sha256": "d9974b2f7d25f106396f13498a7f8b4c8274491d4eff0ffcb9e2d3a0979f1d82"
+    },
+    {
+      "path": "effects1/drag-turn.js",
+      "size": 4467,
+      "sha256": "ac413dec2cddec4b5d14547fe2fb478ec6c3e2bd8fa2fd0621c40ff4d9a48475"
+    },
+    {
+      "path": "effects1/fanfare-shared.js",
+      "size": 85,
+      "sha256": "130b1e2b1af67f6be3f3d983ef143e7839618a79f354511e36ff644190bdfaa0"
+    },
+    {
+      "path": "effects1/game-engine.js",
+      "size": 343449,
+      "sha256": "2afece3ee284554235b88aac1dc7542c68887b7a3f12086df142f6a0877d4d9c"
+    },
+    {
+      "path": "effects1/gas-entry.css",
+      "size": 1833,
+      "sha256": "de5bfbba80dc21e4be09d496391309c5c17a9ab9dfc3a6b0c9dead7c614862ef"
+    },
+    {
+      "path": "effects1/gas-entry.js",
+      "size": 2475,
+      "sha256": "01a0c7e8f917a31b7d975a8d5b3d3b18b290b12e66557bf436d8d45515cdc682"
+    },
+    {
+      "path": "effects1/hand-scroll.js",
+      "size": 1252,
+      "sha256": "45e9b02812619f945a6ca6188d550bd8176c8f2edc5582b329a57f51547ad1eb"
+    },
+    {
+      "path": "effects1/homura-surt.css",
+      "size": 3424,
+      "sha256": "6bfbb9d38201f5e5bc4badc2ade14085eb9aa77c9f63fd4722abb6a9ec3ca1cf"
+    },
+    {
+      "path": "effects1/homura-surt.js",
+      "size": 2518,
+      "sha256": "3cfd34a7dda1c1f83f3a3858f660b7b9c95b23c3e3b9fd687e3b0bebf9044ccd"
+    },
+    {
+      "path": "effects1/hoshino-ai-effect.css",
+      "size": 400,
+      "sha256": "918add014fb2c95d40fb63a23b5eaa6c3644195bc9df0daf6830f5c0e326102e"
+    },
+    {
+      "path": "effects1/hulk-entry.js",
+      "size": 5646,
+      "sha256": "227d4f9ae27bb4577507cd748c30b3dc53e1a15da11de4a48d8662131c9fa679"
+    },
+    {
+      "path": "effects1/joker-entry.js",
+      "size": 1344,
+      "sha256": "03b98a74014910f35bfd5349893d9c657b1c65e4ab7a999b2b601146e0f35a45"
+    },
+    {
+      "path": "effects1/light-entry.js",
+      "size": 2487,
+      "sha256": "7dbbdc7b9a7a4594fa1e88ad65d875d8840c3c3cf873c96f9415c6d6e0ef7fc0"
+    },
+    {
+      "path": "effects1/lobby.css",
+      "size": 4147,
+      "sha256": "523abf67c7098989383144ddfa78753dfd5984ec9e003f0772b86dc9ecb03a48"
+    },
+    {
+      "path": "effects1/lobby.js",
+      "size": 4861,
+      "sha256": "6aa812afec9d6ca76605d6a8a481823e68d32c898fbaa7b4b2cf38061cd95f7f"
+    },
+    {
+      "path": "effects1/luxord-entry.js",
+      "size": 3109,
+      "sha256": "a998ba27590bc046943c527f56b3f58e1d59835c0b1eff255fc0176f4b5d91e4"
+    },
+    {
+      "path": "effects1/madara-effect.css",
+      "size": 1191,
+      "sha256": "f4427709f337dbaf428df25fb680392831781b38067259f5a19d3a1b8dc262ab"
+    },
+    {
+      "path": "effects1/madoka-entry.js",
+      "size": 1542,
+      "sha256": "6944cb597f1a70a2bd4241b8b30e03f7837bf3995774afc6d6d1480893458ad9"
+    },
+    {
+      "path": "effects1/naruhodo-effect.css",
+      "size": 633,
+      "sha256": "7799cca9599a1c545a345d4d397dce8345747a95cd0e8104a2f4c05a48a1c45c"
+    },
+    {
+      "path": "effects1/nergigante-effect.css",
+      "size": 3798,
+      "sha256": "ec830c60c7ee2351bc29c14bc4a486b521d59345674acb96bb62dad03ab45675"
+    },
+    {
+      "path": "effects1/online-adapter.js",
+      "size": 25550,
+      "sha256": "39ce6f37ede167723d8a081d2488d2f9b569d87ce49246aaabea73d1e7b014be"
+    },
+    {
+      "path": "effects1/online-animations.js",
+      "size": 7122,
+      "sha256": "43ef038a6321d0edbaf26bcb4f3dea4866ed129f93c7ffd841be8ebd4335e1b0"
+    },
+    {
+      "path": "effects1/online-card-list.js",
+      "size": 2930,
+      "sha256": "98c0a1e1f6ec80dbae03964a1ac514b0cd8334636592d83c2a2b05c52a2c3433"
+    },
+    {
+      "path": "effects1/reliable-audio.js",
+      "size": 9184,
+      "sha256": "fe3578d3e07d6948601d0c05cfc1c2a0f90cd7526f51dabb5a503353a498543b"
+    },
+    {
+      "path": "effects1/sailor-details.js",
+      "size": 6306,
+      "sha256": "a02589e3a8659aa0174c5df5f0c7b04c3f2b08ccb0380b0aaf01ae7dc05735e0"
+    },
+    {
+      "path": "effects1/saitama-entry.js",
+      "size": 1141,
+      "sha256": "bb2a6a9f17b2b5886960592ef094746ecbbe0193d599439be6a91f624b7fe44f"
+    },
+    {
+      "path": "effects1/sano-entry.js",
+      "size": 2176,
+      "sha256": "28a057ed1abd005db893b4e610e97e90569115be7c0f3afd759f1abbbf15c0ca"
+    },
+    {
+      "path": "effects1/satan-entry.js",
+      "size": 3536,
+      "sha256": "d151835b9f81f2ec6c4beff118ab07fc4f5af543765fe9527551fb4dc01c8621"
+    },
+    {
+      "path": "effects1/save-transfer.css",
+      "size": 799,
+      "sha256": "dbe891421b541737980815882ba814c408a1ab0256c16161bd2f46375b620e36"
+    },
+    {
+      "path": "effects1/save-transfer.js",
+      "size": 7630,
+      "sha256": "caeb946218937e32895bac20de62269d14ae201733cfd20b2805be12f2ed378b"
+    },
+    {
+      "path": "effects1/shop-catalog.js",
+      "size": 844,
+      "sha256": "72dc01bc078e96b4585eb3c090644128e6cf9a0a05dd198b0e70422a7edda2bf"
+    },
+    {
+      "path": "effects1/shop.css",
+      "size": 3408,
+      "sha256": "a808511e7049eff10c22af991c19ab36f8280546260fe6d41c75bb1dd0b60276"
+    },
+    {
+      "path": "effects1/shop.js",
+      "size": 10095,
+      "sha256": "0766dda63af100f36cbd74a2b88bb80044897237a37d30aaef6848b2ef59a740"
+    },
+    {
+      "path": "effects1/spell-presentation.js",
+      "size": 5575,
+      "sha256": "f39f3053b3a90768b13a90d436e18c3ca40ac3729628b90a25b515791554986e"
+    },
+    {
+      "path": "effects1/spiderman-entry.js",
+      "size": 5380,
+      "sha256": "872b7c6e96ea4398a9f45be9991302bfac0732bc69c66efe9542fa6c3e1032a7"
+    },
+    {
+      "path": "effects1/strategy05.js",
+      "size": 20223,
+      "sha256": "8cbf9ab9ad8c0203e87fcbe0bd1a99b35c243bde381aefa28313f77e60f16876"
+    },
+    {
+      "path": "effects1/tanjiro-entry.css",
+      "size": 1788,
+      "sha256": "34ba7bbee5e3ce2861a8f4c48c0a39cda2c6c4aeac948fb42032253a20d157af"
+    },
+    {
+      "path": "effects1/tanjiro-entry.js",
+      "size": 1440,
+      "sha256": "4899a577d0e9a49d69e3bc57d9f1e78e1c78009fe789f2832ae948ad4c4fd802"
+    },
+    {
+      "path": "effects1/tomodachi-entry.js",
+      "size": 1453,
+      "sha256": "8ee94c272cbe291f7f22f9cb600a20067114083d4087ff82510cf02c3b58d942"
+    },
+    {
+      "path": "effects1/unified-ui.css",
+      "size": 23272,
+      "sha256": "f132a035c30a32f49a33e5b5eea89a08e619bce83a444fedc52d137ecc012df0"
+    },
+    {
+      "path": "effects1/unified-ui.js",
+      "size": 11356,
+      "sha256": "37e7ae07302b1bf777140d376bba2bb001061d4f8a36eebb35a8fa38d414f623"
+    },
+    {
+      "path": "effects1/zenmai-entry.js",
+      "size": 2178,
+      "sha256": "ce87a7cb55a906f50d68cfa60df1976dd49db838a3e150a2f17234c94b5e6a69"
+    },
+    {
+      "path": "effects1/zoma-entry.js",
+      "size": 2844,
+      "sha256": "a6d6d6a71de3c4f6e8a91439bcb50eb929e41cd856f67b28ad6edcade83d181d"
+    },
+    {
+      "path": "effects2/assets/allmight-audio.mp3",
+      "size": 33594,
+      "sha256": "d90818965da19740b6c70c99bfc0f8271fa3a9cea88215da5d6ddf12a13860eb"
+    },
+    {
+      "path": "effects2/assets/arceus-battle.mp3",
+      "size": 2359040,
+      "sha256": "974bf805d3fd0d5c49fa0b02405c13ad666c595d49628552a1a024d2dac91eff"
+    },
+    {
+      "path": "effects2/assets/arceus-cry.mp3",
+      "size": 63641,
+      "sha256": "dea0310ff8bc2d8de7484794e02fa47d8e4a1c5674915c658c4d3d5db4f1c65b"
+    },
+    {
+      "path": "effects2/assets/ava-entry.jpg",
+      "size": 88092,
+      "sha256": "238378395884ae553456495391cdf83225f2e7eb36e2882f3576e53d90047b10"
+    },
+    {
+      "path": "effects2/assets/ava-entry.m4a",
+      "size": 97576,
+      "sha256": "e9d9afdeb2486ce247a4a40f4138b391e42302b5cf8af2f52aaba3cbfbddfc63"
+    },
+    {
+      "path": "effects2/assets/bell-angel.m4a",
+      "size": 75092,
+      "sha256": "0110cb3d41ec0f49251ffbd5235fe873cadd2eac061f117a0b33826687e10584"
+    },
+    {
+      "path": "effects2/assets/captain-shield.mp3",
+      "size": 54605,
+      "sha256": "c792eb48d4df1c8bd440029655c7aa6de7d942c1ee8ba692904f24ed207f5f65"
+    },
+    {
+      "path": "effects2/assets/conan-correct.jpg",
+      "size": 47632,
+      "sha256": "1870086a515855b9d38a450e96f1159baa87f453fc15baa33efe1ac5e53a6a02"
+    },
+    {
+      "path": "effects2/assets/conan-miss.mp3",
+      "size": 30090,
+      "sha256": "fa5a1a27994b0cc2510cd43443cd5e9857bb75398be3207e6c0d73a162a47704"
+    },
+    {
+      "path": "effects2/assets/conan-miss.png",
+      "size": 894388,
+      "sha256": "56c93745245ff52d96e382071dee947df99107d7045d2a8d1c07cfcee89a8665"
+    },
+    {
+      "path": "effects2/assets/conan-theme.mp3",
+      "size": 2881711,
+      "sha256": "6828037df174990fa12e28893d0455b031a70ff333593061149d5d9c21df1544"
+    },
+    {
+      "path": "effects2/assets/conan-voice.m4a",
+      "size": 94762,
+      "sha256": "7aed6dc7b5b028314b90189708dc470728425f5f9cf11e187ee48125cde63e8f"
+    },
+    {
+      "path": "effects2/assets/homura-rewind.mp3",
+      "size": 99114,
+      "sha256": "65d5424ae94b09e53c7b079c878bdace17923087f946dcc5b0a99ac25ce77003"
+    },
+    {
+      "path": "effects2/assets/light-yagami-entry.jpg",
+      "size": 41442,
+      "sha256": "7f1e00f4cb325c3c8d70bd75335b4a69a789c5e03fff836d1c69308692f9753b"
+    },
+    {
+      "path": "effects2/assets/light-yagami-failed.jpg",
+      "size": 80192,
+      "sha256": "ae894e2a07cbd4dc3cac56374602336238e080f7435639cbb4f41dd93c854c60"
+    },
+    {
+      "path": "effects2/assets/light-yagami-failed.m4a",
+      "size": 80574,
+      "sha256": "afa983ca8cbe24f66cc615f3251fb540a96c7100a4da002b4daa138b5e8a4742"
+    },
+    {
+      "path": "effects2/assets/light-yagami-plan.m4a",
+      "size": 50400,
+      "sha256": "580a01da715ae0d29edd0690c42393b503544b492cceb098d56e4f3cb3c7ae62"
+    },
+    {
+      "path": "effects2/assets/lobby-theme.mp3",
+      "size": 154269,
+      "sha256": "fcc6ae920b60811896bb5175053c0be24527bdff106c1a94d224c1f70ebbc402"
+    },
+    {
+      "path": "effects2/assets/luxord-cards.m4a",
+      "size": 64070,
+      "sha256": "043e0c5f633595fd9340d248fb1319ddc7bda78811dbf9f35d4c870e15f1d25e"
+    },
+    {
+      "path": "effects2/assets/shiki-neku.jpg",
+      "size": 109575,
+      "sha256": "0a68f3a6c712990ee01c5bfa36c434f8076a44b42f3af9eab90ee3a954d50c52"
+    },
+    {
+      "path": "effects2/assets/shiki-someday.mp3",
+      "size": 3434784,
+      "sha256": "c57ad5af53ee34fc637107d02e8344385b83f2126a8c25428fde0f131f8e20c2"
+    },
+    {
+      "path": "effects2/assets/shiki-thanks.m4a",
+      "size": 128088,
+      "sha256": "da07b25f49b2680c9ba483684486630f9a9dbcd249a0855eca27625efb19cae9"
+    },
+    {
+      "path": "effects2/assets/surt-impact.mp3",
+      "size": 8540,
+      "sha256": "216bdce053f7f2b9e6feaf58cd2db00585a866e2654e63614b3bce6bfcd33a04"
+    },
+    {
+      "path": "effects3/joker-entry.mp4",
+      "size": 1437660,
+      "sha256": "8985defd4df80e39ec3ecf019a1051c742594c7d978a43d4e87f9410a8865e7c"
+    },
+    {
+      "path": "effects3/libra-bgm.m4a",
+      "size": 5434128,
+      "sha256": "53d68126205a24660c77b4eb93b66864088d40fa236fb437f9859cdd6ec381f1"
+    },
+    {
+      "path": "effects3/libra-choice.m4a",
+      "size": 62737,
+      "sha256": "30c038e189337bc088d8cd5ce3ea2e0460c7daf03db7132cb71d1d42bbeed22f"
+    },
+    {
+      "path": "effects3/libra-decision.m4a",
+      "size": 117964,
+      "sha256": "2da3cb1eb85d4285ae5a74083d1da77b16689c0eeded7f40a6e690c0c92ed27e"
+    },
+    {
+      "path": "effects3/libra-scene.png",
+      "size": 1179151,
+      "sha256": "e471ec4e8f081cfe785071322a10a0961d78fc37b48dc0af467bdfe832dd69c8"
+    },
+    {
+      "path": "effects4/daset-audio.mp3",
+      "size": 42448,
+      "sha256": "4b5e4d03bb4eaa37015fd927f59e1862374992078dc263d485223ca477b92991"
+    },
+    {
+      "path": "effects4/defeat.mp3",
+      "size": 344202,
+      "sha256": "dec94fe92dc2c254e332d69eef61222a34fb024c73e42b287021e6d95f56d23c"
+    },
+    {
+      "path": "effects4/doctor-doom-entry.jpg",
+      "size": 185313,
+      "sha256": "2dfb6819503dc1959ad339dfbaa6c3047fd52c860b0f797e47cdf1a57b8acb90"
+    },
+    {
+      "path": "effects4/doctor-doom-voice.mp3",
+      "size": 92233,
+      "sha256": "c2404c0faf12d622a96dfd85ae61788735e5a03683e780b907273dc5dadc9b4a"
+    },
+    {
+      "path": "effects4/gas-ellie-bgm.mp3",
+      "size": 4192466,
+      "sha256": "a7669b5c672db14eefda202b7902e7b64f5683cd0f962f6f2fe74cade08641d8"
+    },
+    {
+      "path": "effects4/gas-wish.mp3",
+      "size": 151792,
+      "sha256": "106019041c97e4ffb7a87dafc3fbc743183ebd30a768513ef3ad3944db918cb9"
+    },
+    {
+      "path": "effects4/hinokami-fire.jpg",
+      "size": 226977,
+      "sha256": "6d23677f4c1c099a91fcd16d6b6d9dd494dbf5d60df00a8e61b4861c6c6f79e2"
+    },
+    {
+      "path": "effects4/hinokami-hekira.png",
+      "size": 13836,
+      "sha256": "28202ddc01118c092972f0472a75052400a55176c79fa249a174b8376b203e6e"
+    },
+    {
+      "path": "effects4/hinokami-kagura.png",
+      "size": 9653,
+      "sha256": "76366d73a23a3be9d56775296f0b96b36fb28b59092942130d173ce966efe7c2"
+    },
+    {
+      "path": "effects4/hoshino-ai-stage.jpg",
+      "size": 106143,
+      "sha256": "4f5bb42fab39ab3769b8fbaf46cdd350fe823f26ff43787a34bd656ebb0583f1"
+    },
+    {
+      "path": "effects4/hoshino-ai-voice.mp3",
+      "size": 64543,
+      "sha256": "43571bf73c2653eeda68a90d18f67ccd6c76e88524907317bfae40b496937147"
+    },
+    {
+      "path": "effects4/hulk-smash.mp3",
+      "size": 41776,
+      "sha256": "f23e606f1207f7f56474ef0a9a475b97ef388fe1c921a0e5806bc51c3cb269e9"
+    },
+    {
+      "path": "effects4/kogoro-sleeping.jpg",
+      "size": 116457,
+      "sha256": "d36b8c11c7d351b9966d7bc44f4864103399389211dcd83757219071a69687a3"
+    },
+    {
+      "path": "effects4/kumagawa-entry.jpg",
+      "size": 93708,
+      "sha256": "b78da6ebe318310a3e716c04c265058ae37c76a63d868a0a7f4b416d9fd41071"
+    },
+    {
+      "path": "effects4/kumagawa-voice.mp3",
+      "size": 37375,
+      "sha256": "12752f8a6ac192f0d6944dbcd0fb588d14e516b825b6bc3e9b2aaca1d7a80716"
+    },
+    {
+      "path": "effects4/lemon-chain.mp3",
+      "size": 54475,
+      "sha256": "ab0668ca674896110adfec3785306d2a9170ec060168169c3c0a7e9fd96c5fce"
+    },
+    {
+      "path": "effects4/light-yagami-entry.jpg",
+      "size": 41442,
+      "sha256": "7f1e00f4cb325c3c8d70bd75335b4a69a789c5e03fff836d1c69308692f9753b"
+    },
+    {
+      "path": "effects4/light-yagami-failed.jpg",
+      "size": 80192,
+      "sha256": "ae894e2a07cbd4dc3cac56374602336238e080f7435639cbb4f41dd93c854c60"
+    },
+    {
+      "path": "effects4/light-yagami-failed.mp3",
+      "size": 60954,
+      "sha256": "a7c920ae41d3fef569181011caa581ded054d6ddbfb7124779965aafd9eff3d7"
+    },
+    {
+      "path": "effects4/light-yagami-plan.mp3",
+      "size": 42330,
+      "sha256": "cce6d7ade628c28d31e90cfcc80f5a691765d7cbec0a45c84e446bb15133af35"
+    },
+    {
+      "path": "effects4/lobby-theme.mp3",
+      "size": 154269,
+      "sha256": "fcc6ae920b60811896bb5175053c0be24527bdff106c1a94d224c1f70ebbc402"
+    },
+    {
+      "path": "effects4/luxord-cards.mp3",
+      "size": 51066,
+      "sha256": "0d8cb6048e5360c2b28f30a7e59bcb65eadb60d9eb256f3210d551f8ac0cdcb5"
+    },
+    {
+      "path": "effects4/madara-audio.mp3",
+      "size": 46314,
+      "sha256": "b08ef69c8339da3719f48418e5a9c659809e3415aa180f2e619f43c29c7b7965"
+    },
+    {
+      "path": "effects4/madara-sharingan.png",
+      "size": 2497582,
+      "sha256": "60f118004525bc94154aa659d59fb64634c6cf14fdb4e0e9ac2c6a527d9f4d4d"
+    },
+    {
+      "path": "effects4/madoka-entry.jpg",
+      "size": 59644,
+      "sha256": "f201841c34aa81283ef3e466f99dc6ee6678b0e1828788f60e8db36c1d6998a9"
+    },
+    {
+      "path": "effects4/madoka-entry.mp3",
+      "size": 39531,
+      "sha256": "d4e95d760c7db5f25d6a98d858ffd9eb826a755df426292f35786c39abcf7d0b"
+    },
+    {
+      "path": "effects4/naruhodo-audio.mp3",
+      "size": 16938,
+      "sha256": "78c13446a9bb79c30c8994d669410f0ef14dfaa8b65cbe780b013fac68ec06c9"
+    },
+    {
+      "path": "effects4/naruhodo-objection.png",
+      "size": 16945,
+      "sha256": "99b4ec8dd934a1b733a1dfc5cefa93340a0a36d9c26b35d41ffdd804a13c4ad0"
+    },
+    {
+      "path": "effects4/nergigante-audio.mp3",
+      "size": 87450,
+      "sha256": "d298777c3dd06a39926f42e097897aae842dc9aed182a644b160be6e7d528690"
+    },
+    {
+      "path": "effects4/ob5-update.png",
+      "size": 3393834,
+      "sha256": "373482bb15c682c450c78b2d44dbe6a0853392e0793778d196af017acec04c34"
+    },
+    {
+      "path": "effects4/online-empty.mp3",
+      "size": 1371396,
+      "sha256": "bc8fb2e5238af7234f4823c40bdbb5c4ba9aee0d30930e074c02992361bf46d6"
+    },
+    {
+      "path": "effects4/online-normal.mp3",
+      "size": 3201379,
+      "sha256": "75d8ae6ae70d51fb84497f2434df008408b6fb96aa63efa7e5cba0270e3ee8e1"
+    },
+    {
+      "path": "effects4/rufus-entry.mp3",
+      "size": 38008,
+      "sha256": "400ffba3901defee3f930f0cc0dfaf9b56bb447a6f8e6ae1ded34808c75b08c5"
+    },
+    {
+      "path": "effects4/rufus-impact.mp3",
+      "size": 2540,
+      "sha256": "c6162516ea5922ab94de40140dd02ef25b3dd1400d599eb5addb74f1293f6d57"
+    },
+    {
+      "path": "effects4/sailor-moon-bgm.mp3",
+      "size": 1112955,
+      "sha256": "f495fc0165e0ac5b8441e19c5857bd44e7f6ccde215a3445eb92e2b6aee17836"
+    },
+    {
+      "path": "effects4/sailor-moon-entry.png",
+      "size": 1374051,
+      "sha256": "725097a1925cb2c49c94ccfe49d976d161387cd415755810e9afa2bdc32f5a11"
+    },
+    {
+      "path": "effects4/sailor-moon-voice.m4a",
+      "size": 87772,
+      "sha256": "e8cce473a0880f9a71df7e94f18956ea75adcd8c76370cd4e652e074ab245280"
+    },
+    {
+      "path": "effects4/saitama-entry.png",
+      "size": 1020647,
+      "sha256": "a5f56540a1f56a93d27d49c16ae283b0a121f36e3210526ec0d9117fbd5c4b42"
+    },
+    {
+      "path": "effects4/saitama-punch.m4a",
+      "size": 46758,
+      "sha256": "b5847460c99b7d3aac7eab5eb725d42cade3ef49e07055f4c5b289f25be1276d"
+    },
+    {
+      "path": "effects4/sano-inaiyona.mp3",
+      "size": 118700,
+      "sha256": "c2c9f0762f65cab18cccb9a7956e76d1598ff8c0ddfab0f1caa2f6d4986cd997"
+    },
+    {
+      "path": "effects4/sano-manjirou-entry.jpg",
+      "size": 79614,
+      "sha256": "b73c43ceb743a4c4c69fceb07424f64fe795ab28ffe6c3ae61fff22d44462b94"
+    },
+    {
+      "path": "effects4/sano-white-noise.mp3",
+      "size": 1646887,
+      "sha256": "346ef01ac24a41b51b45dadac5777c6147dfed86261c7329558ab90540335fe9"
+    },
+    {
+      "path": "effects4/satan-demon-flight.png",
+      "size": 1090893,
+      "sha256": "07b07d6b4ae473f7647ee5c320cb4b4badaae155eb40d8781dbff86de7f339a3"
+    },
+    {
+      "path": "effects4/satan.m4a",
+      "size": 99328,
+      "sha256": "665f475ef1a887e91193bd5b6a9c830965b8956da3a481cddcc0cd7476bfc6e6"
+    },
+    {
+      "path": "effects4/sazae-voice.mp3",
+      "size": 25002,
+      "sha256": "60dcb44ac8a0ecdfd30f6a99f014196bc00e4529cbf90045a1a6f00b1b477c73"
+    },
+    {
+      "path": "effects4/solo-empty.mp3",
+      "size": 5062608,
+      "sha256": "80ffda1127762d553b6cc027b5103fac04620a731de6ba90dd33d1327dd3bf30"
+    },
+    {
+      "path": "effects4/spiderman-entry.mp3",
+      "size": 84776,
+      "sha256": "bdf59a64165d6e866cdeb0a21dff92159df8c5dfa7d0370dcad874cda678f5d1"
+    },
+    {
+      "path": "effects4/tanjiro-gurenge-bgm.mp3",
+      "size": 1651985,
+      "sha256": "47f2b4556527f6fe4d005c108bd2577e52bf3a2d6c87edcdab8782880986f3ac"
+    },
+    {
+      "path": "effects4/tanjiro-hinokami.mp3",
+      "size": 81643,
+      "sha256": "db8a342bb1dbcd1145614c1b67a9c184da535c010b022553e8c8a35a9ba6eb28"
+    },
+    {
+      "path": "effects4/tomodachi-bgm.mp3",
+      "size": 2956090,
+      "sha256": "339034056349424a142da85f3ae7c4528e69dc19a6a2492d090fba7b46880272"
+    },
+    {
+      "path": "effects4/tomodachi-voice.mp3",
+      "size": 102025,
+      "sha256": "2f51d66265a0e8c983c8313e5abb34ee7ea6f659092853700ee356386a0aca8f"
+    },
+    {
+      "path": "effects4/tomodachi.jpg",
+      "size": 148405,
+      "sha256": "cea3a2378c535a784d6c46dacb1eebe9f894a68178c7f6f3ea485aa56a160dfc"
+    },
+    {
+      "path": "effects4/tribe-icons.png",
+      "size": 2775219,
+      "sha256": "f98f0413cee124372911ae98875e59bbf3a3e266e21d0666099caac99f47fbaf"
+    },
+    {
+      "path": "effects4/victory.mp3",
+      "size": 290178,
+      "sha256": "f4249e0317b28729d8f50a0ec6488b7e8534e3187241b97693cffc0d8c2b3a39"
+    },
+    {
+      "path": "effects4/wicked-spirit.mp3",
+      "size": 3000162,
+      "sha256": "fe79f96be595025bd8907df862196b1ad7abd497d4841309b9dfc4d3e32aa006"
+    },
+    {
+      "path": "effects4/zenmai.jpg",
+      "size": 80695,
+      "sha256": "767927126ffd7b6ae075b561edf226a0e007d73d956b1180ff1846c9c1e44634"
+    },
+    {
+      "path": "effects4/zenmai.mp3",
+      "size": 117690,
+      "sha256": "141e82e57a97039138a5ad8ee40320fbdfc296e3035cbe4644d5cefebed7fd16"
+    },
+    {
+      "path": "effects4/zoma-bgm.mp3",
+      "size": 2510042,
+      "sha256": "4ba31beee395b93569c81ac99c3e281d31d0c7cc44f4039c70297bd900e2fe14"
+    },
+    {
+      "path": "index.html",
+      "size": 49999,
+      "sha256": "fea95aaeff4a1b53a8901bf166ed03715d6cfed578936fa5467c3fc60849feaf"
+    },
+    {
+      "path": "manifest.webmanifest",
+      "size": 801,
+      "sha256": "448ae3c44dbdc660e85e65cafe170437dce7ff791e84b45ccabf7e07508e2554"
+    },
+    {
+      "path": "online-mode-4.html",
+      "size": 48793,
+      "sha256": "23c5f087fd30a3a21e4924ec209a3a1e1b5d780c696ba85893adf27c48012faf"
+    },
+    {
+      "path": "online-mode.html",
+      "size": 48464,
+      "sha256": "10ab7c1469c9b4f511c1c68bf508cecd529ef9f156f18bf10be4b44b54b2bf96"
+    },
+    {
+      "path": "pwa/app-icon-180.png",
+      "size": 107945,
+      "sha256": "90a1966c35c93f78bd308a38f6d9dccd9bef9b9c47f65171765f208fd01dade5"
+    },
+    {
+      "path": "pwa/app-icon-192.png",
+      "size": 122712,
+      "sha256": "34720db51658825e1ee97897f03a410bca4afb33a08d4e599c311125f992786b"
+    },
+    {
+      "path": "pwa/app-icon-512.png",
+      "size": 842453,
+      "sha256": "59979346c06b375a20702f0301a562a3b2448b5a5a436eb99ffa85edde688614"
+    },
+    {
+      "path": "pwa/app-icon-maskable-512.png",
+      "size": 554924,
+      "sha256": "6c74a862eab15a72c629f2f7c81691b87e76189ac4ce8c86e020c9f33f37929d"
+    },
+    {
+      "path": "pwa/app.css",
+      "size": 743,
+      "sha256": "d445032238e7dbacaefa9c3807868b70bab8a3813cb203e327b1f813a0eb68a5"
+    },
+    {
+      "path": "pwa/app.js",
+      "size": 4468,
+      "sha256": "b226a9baa0e234d54e79c81eff77190a0102f6dffe16956f3cf2d0aae657bf38"
+    },
+    {
+      "path": "pwa/data-download.js",
+      "size": 5196,
+      "sha256": "36b7835b48c4b4fd98fc2fe6d00eabd296d54c29c7c3fc2414a185862a396a76"
+    },
+    {
+      "path": "pwa/icon-180.png",
+      "size": 107945,
+      "sha256": "90a1966c35c93f78bd308a38f6d9dccd9bef9b9c47f65171765f208fd01dade5"
+    },
+    {
+      "path": "pwa/icon-192.png",
+      "size": 122712,
+      "sha256": "34720db51658825e1ee97897f03a410bca4afb33a08d4e599c311125f992786b"
+    },
+    {
+      "path": "pwa/icon-512.png",
+      "size": 842453,
+      "sha256": "59979346c06b375a20702f0301a562a3b2448b5a5a436eb99ffa85edde688614"
+    },
+    {
+      "path": "pwa/icon-maskable-512.png",
+      "size": 554924,
+      "sha256": "6c74a862eab15a72c629f2f7c81691b87e76189ac4ce8c86e020c9f33f37929d"
+    },
+    {
+      "path": "pwa/landscape.css",
+      "size": 715,
+      "sha256": "1d1ba5696369ac47d2a14b9d9022ee4694547c39474a7ec9fea80a54cae27c43"
+    },
+    {
+      "path": "pwa/landscape.js",
+      "size": 594,
+      "sha256": "86801ada28fe6ab7fcca213ddcfe42397c4640afaff04568ee409aa29693685a"
+    },
+    {
+      "path": "pwa/offline.html",
+      "size": 1047,
+      "sha256": "0e7b5a8aa0b22bdad5a96704070f3517a09eea627e10caf882fdcca32e3f5ca0"
+    }
+  ]
+}
