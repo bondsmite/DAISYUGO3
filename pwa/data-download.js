@@ -27,7 +27,7 @@
   const finish=()=>{busy=false;el('gameDataStart').disabled=false;el('gameDataClose').disabled=false;};
   try{worker=await getWorker();request('DOWNLOAD',m=>{
    if(m.type==='progress'){el('gameDataProgress').value=m.total?100*m.done/m.total:0;status(`${(m.done/1048576).toFixed(1)} / ${(m.total/1048576).toFixed(1)} MB　取得 ${m.downloaded}件・保存済み ${m.reused}件`);}
-   if(m.type==='done'){finish();el('gameDataProgress').value=100;status(m.changed?`準備完了。${m.downloaded}ファイルを取得しました。「更新を反映して開き直す」を押してください。`:'ゲームデータは最新版です。追加ダウンロードはありません。');el('gameDataApply').hidden=!m.changed;}
+   if(m.type==='done'){finish();el('gameDataProgress').value=100;status(m.changed?`準備完了。${m.downloaded}ファイルを取得しました。「更新を反映して開き直す」を押してください。`:'データは取得済みです。古い画面が残る場合は「更新を反映して開き直す」を押してください。');el('gameDataApply').hidden=false;}
    if(m.type==='error'){finish();status(m.message+' 取得済みデータを利用して再開できます。');}
   });}catch(e){finish();status(e.message);}
  }

@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": "ba4b3db58e9ce8f88acc0d03f7e9fc203af95676db5f6b73707434e68ce26c76",
+  "revision": "f806c8058c0d7f251ea6f60677099ab53edd709f62b80dc9c40fb0b12929a832",
   "files": [
     {
       "path": "effects1/allmight-effect.css",
@@ -183,9 +183,9 @@
       "sha256": "28a057ed1abd005db893b4e610e97e90569115be7c0f3afd759f1abbbf15c0ca"
     },
     {
-      "path": "effects1/satan-entry.js",
-      "size": 3536,
-      "sha256": "d151835b9f81f2ec6c4beff118ab07fc4f5af543765fe9527551fb4dc01c8621"
+      "path": "effects1/satan-flight-v2.js",
+      "size": 1458793,
+      "sha256": "f660c35799e7277cae8d4fe74aca15b92ac09ce55c2ab9daf21dd9c6de9651ab"
     },
     {
       "path": "effects1/save-transfer.css",
@@ -613,11 +613,6 @@
       "sha256": "346ef01ac24a41b51b45dadac5777c6147dfed86261c7329558ab90540335fe9"
     },
     {
-      "path": "effects4/satan-demon-flight.png",
-      "size": 1090893,
-      "sha256": "07b07d6b4ae473f7647ee5c320cb4b4badaae155eb40d8781dbff86de7f339a3"
-    },
-    {
       "path": "effects4/satan.m4a",
       "size": 99328,
       "sha256": "665f475ef1a887e91193bd5b6a9c830965b8956da3a481cddcc0cd7476bfc6e6"
@@ -694,8 +689,8 @@
     },
     {
       "path": "index.html",
-      "size": 49999,
-      "sha256": "fea95aaeff4a1b53a8901bf166ed03715d6cfed578936fa5467c3fc60849feaf"
+      "size": 49997,
+      "sha256": "dc4d065fd6b0c649c21fbda040c80a6d09f6b4c69c75f90ff3e897ff23587fbd"
     },
     {
       "path": "manifest.webmanifest",
@@ -704,13 +699,13 @@
     },
     {
       "path": "online-mode-4.html",
-      "size": 48793,
-      "sha256": "23c5f087fd30a3a21e4924ec209a3a1e1b5d780c696ba85893adf27c48012faf"
+      "size": 48791,
+      "sha256": "ea710162e40dea9b2df312630db98731cf55a4adcd44b773d7c0ff3315f1ed42"
     },
     {
       "path": "online-mode.html",
-      "size": 48464,
-      "sha256": "10ab7c1469c9b4f511c1c68bf508cecd529ef9f156f18bf10be4b44b54b2bf96"
+      "size": 48462,
+      "sha256": "a4e3e2106e72ca6581ab0b47102c5a990c82a164490c5f349201747443099374"
     },
     {
       "path": "pwa/app-icon-180.png",
@@ -744,8 +739,8 @@
     },
     {
       "path": "pwa/data-download.js",
-      "size": 5196,
-      "sha256": "36b7835b48c4b4fd98fc2fe6d00eabd296d54c29c7c3fc2414a185862a396a76"
+      "size": 5236,
+      "sha256": "b1a2889f704b54329a6ba9a7a86b31ac9775127f24233def63eba3de5984ec83"
     },
     {
       "path": "pwa/icon-180.png",
