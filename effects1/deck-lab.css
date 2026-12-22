@@ -1,0 +1,400 @@
+#deckOverlay{color-scheme:dark;--bg:#0a1422;--panel:#142539;--line:#344b64;--gold:#eac77b;--text:#edf3fa;--muted:#9db1c7}
+#deckOverlay *{box-sizing:border-box}
+#deckOverlay button,#deckOverlay input,#deckOverlay select{font:inherit;color:inherit}
+#deckOverlay button,#deckOverlay input,#deckOverlay select{border:1px solid #415973;border-radius:6px;background:#101e30;padding:7px 9px}
+#deckOverlay button{cursor:pointer;font-weight:650}
+#deckOverlay button:hover:not(:disabled){border-color:var(--gold);filter:brightness(1.12)}
+#deckOverlay button:disabled{opacity:.45;cursor:not-allowed}
+#deckOverlay button:focus-visible,#deckOverlay input:focus-visible,#deckOverlay select:focus-visible{outline:2px solid #eac77b;outline-offset:2px}
+#deckOverlay .gold{background:linear-gradient(#f2d58c,#c69b4b);color:#152030;border-color:#f7d78d}
+#deckOverlay .muted{color:var(--muted)}
+#deckOverlay header{height:54px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;gap:10px;border-bottom:1px solid #a68b4e66;background:#0b1829dd}
+#deckOverlay .brand{font-size:21px;font-weight:800;letter-spacing:.06em;color:var(--gold)}
+#deckOverlay .brand small{font-size:10px;letter-spacing:.22em;color:#a6b7ca;margin-left:10px}
+#deckOverlay .header-right{display:flex;gap:10px;align-items:center;font-size:11px}
+#deckOverlay .layout{display:grid;grid-template-columns:minmax(0,57fr) minmax(0,43fr);height:calc(100dvh - 54px);padding:10px;gap:10px;min-height:0}
+#deckOverlay .panel{min-width:0;min-height:0;display:flex;flex-direction:column;border:1px solid #6f6347;background:linear-gradient(145deg,#172b41,#101d2c);border-radius:12px;overflow:hidden;box-shadow:0 6px 24px #0003}
+#deckOverlay .panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-bottom:1px solid #40536a;background:#102034}
+#deckOverlay h2,#deckOverlay h3{margin:0;font-size:16px}
+#deckOverlay h2{color:var(--gold)}
+#deckOverlay h3{font-size:13px;color:var(--gold)}
+#deckOverlay .filters{padding:8px 10px;display:grid;gap:7px;border-bottom:1px solid #344b64}
+#deckOverlay .searchline,#deckOverlay .tabs,#deckOverlay .filterline,#deckOverlay .decktools,#deckOverlay .utility{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+#deckOverlay .searchline input{flex:1;min-width:70px}
+#deckOverlay .filterline{display:grid;grid-template-columns:1.2fr .8fr 1.65fr 1fr 1fr;align-items:end}
+#deckOverlay .filterline label{display:grid;gap:3px;color:var(--muted);font-size:10px;min-width:0}
+#deckOverlay .filterline select,#deckOverlay .filterline input{min-width:0;width:100%;font-size:12px;padding:5px}
+#deckOverlay .bp-range{display:flex;gap:3px;align-items:center}
+#deckOverlay .tabs button{min-width:29px;padding:5px 8px;font-size:12px}
+#deckOverlay .tabs button.active{background:#e7c777;color:#192334;border-color:#f0d892}
+#deckOverlay .tabs .spacer{flex:1}
+#deckOverlay .tabs label{font-size:11px;display:flex;align-items:center;gap:4px}
+#deckOverlay .tabs input{accent-color:#eac77b}
+#deckOverlay .catalog{flex:1;min-height:0;overflow:auto;padding:10px;display:grid;grid-template-columns:repeat(auto-fill,minmax(126px,1fr));align-content:start;justify-items:center;gap:10px;scrollbar-color:#627b97 #152336}
+#deckOverlay .tile{display:flex;flex-direction:column;align-items:center;gap:3px;width:100%;min-width:0;position:relative}
+#deckOverlay .tile .add{width:126px;padding:5px 3px;font-size:11px;min-height:29px}
+#deckOverlay .tile .add.selected{background:#235d4e;border-color:#62ba9c}
+#deckOverlay .tile .add:disabled{opacity:.7}
+#deckOverlay .card{cursor:pointer;text-align:left}
+#deckOverlay .tile .card{width:126px;height:184px;min-height:184px;box-sizing:border-box;flex:none;padding:8px 8px 48px;overflow:hidden}
+#deckOverlay .tile .card:focus-visible{outline:3px solid var(--gold)}
+#deckOverlay .tile.in-deck .card{outline:2px solid #f5d47e;box-shadow:0 0 9px #d6af4b66}
+#deckOverlay .tile.locked .card{filter:saturate(.55);opacity:.65}
+#deckOverlay .card{width:106px;min-height:146px;border:2px solid #c8d1dc;border-radius:11px;color:#17202a;background:#f2f3f5;padding:8px;display:flex;flex-direction:column;gap:5px;box-shadow:0 5px 12px #0005;position:relative}
+#deckOverlay .card .num{font-size:26px;font-weight:900;line-height:1}
+#deckOverlay .card .name{font-size:12px;font-weight:800;line-height:1.25;min-height:29px;overflow-wrap:anywhere}
+#deckOverlay .card .meta{font-size:11px}
+#deckOverlay .card .effect{font-size:10px;line-height:1.3;color:#394657;margin-top:auto;max-height:44px;overflow:hidden}
+#deckOverlay .card[data-num="S"] .effect{color:#fff}
+#deckOverlay .card[data-num="1"]{background:#f3f4f6}
+#deckOverlay .card[data-num="2"]{background:#d95656;color:white;border-color:#f19b9b}
+#deckOverlay .card[data-num="3"]{background:#f0ce4f}
+#deckOverlay .card[data-num="4"]{background:#67a96c;color:#fff;border-color:#a4d9a8}
+#deckOverlay .card[data-num="5"]{background:#4385d2;color:#fff;border-color:#9bc8ff}
+#deckOverlay .card[data-num="6"]{background:#8b6ac4;color:#fff;border-color:#c5a9f2}
+#deckOverlay .card[data-num="7"]{background:#737d8b;color:white;border-color:#c2c9d2}
+#deckOverlay .card[data-num="L"]{background:#d8b99b}
+#deckOverlay .card[data-num="S"]{background:#3d304f;color:white;border-color:#a28ac7}
+#deckOverlay .card .cost,#deckOverlay .mini .cost{position:absolute;top:5px;right:6px;background:#101722;color:#fff;border-radius:50%;width:21px;height:21px;display:grid;place-items:center;font-size:12px;font-weight:800}
+#deckOverlay .card .cost[data-cost="0"],#deckOverlay .mini .cost[data-cost="0"]{background:#fff;color:#17202a}
+#deckOverlay .card .cost[data-cost="1"],#deckOverlay .mini .cost[data-cost="1"]{background:#d93636;color:#fff}
+#deckOverlay .card .cost[data-cost="2"],#deckOverlay .mini .cost[data-cost="2"]{background:#f0ce4f;color:#17202a}
+#deckOverlay .card .cost[data-cost="3"],#deckOverlay .mini .cost[data-cost="3"]{background:#2878d0;color:#fff}
+#deckOverlay .card{width:126px;height:184px;min-height:184px;box-sizing:border-box;flex:none;padding:8px 8px 48px;overflow:hidden}
+#deckOverlay .card .num{font-size:26px;font-weight:900;line-height:1}
+#deckOverlay .card .name{font-size:13px;min-height:29px;line-height:1.3;font-weight:800;overflow-wrap:anywhere}
+#deckOverlay .card .meta{font-size:11px}
+#deckOverlay .card .effect{display:none}
+#deckOverlay .card .tribe-icon,#deckOverlay .tribe-count .tribe-icon,#deckOverlay .mini .tribe-icon{position:absolute;left:6px;bottom:5px;width:38px;height:38px;border-radius:50%;background-image:url("../effects4/tribe-icons.png");background-size:300% 200%;background-repeat:no-repeat;pointer-events:none}
+#deckOverlay .tribe-0{background-position:0 0}
+#deckOverlay .tribe-1{background-position:50% 0}
+#deckOverlay .tribe-2{background-position:100% 0}
+#deckOverlay .tribe-3{background-position:0 100%}
+#deckOverlay .tribe-4{background-position:50% 100%}
+#deckOverlay .tribe-5{background-position:100% 100%}
+#deckOverlay .deck-headcount{font-size:23px;font-weight:850;color:var(--gold);white-space:nowrap}
+#deckOverlay .deck-headcount small{font-size:12px;color:var(--muted)}
+#deckOverlay .decktools{padding:7px 10px;border-bottom:1px solid var(--line)}
+#deckOverlay .decktools input{flex:1;min-width:0}
+#deckOverlay .decktools button{font-size:11px;padding:6px}
+#deckOverlay .deckrows{flex:1;min-height:0;overflow:auto;padding:8px;display:flex;flex-direction:column;gap:5px;scrollbar-color:#627b97 #152336}
+#deckOverlay .deckrow{display:grid;grid-template-columns:42px minmax(0,1fr);gap:5px;align-items:stretch}
+#deckOverlay .group{padding:3px 0;font-size:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:40px}
+#deckOverlay .group small{font-size:10px;color:#a6c3de}
+#deckOverlay .group.complete small{color:#89e3b9}
+#deckOverlay .slots{display:grid;gap:4px;min-width:0}
+#deckOverlay .mini{position:relative;display:flex;flex-direction:column;gap:1px;text-align:left;justify-content:center;min-height:45px;padding:4px 14px 4px 5px;overflow:hidden;font-size:10px;line-height:1.25;color:#17202a;border:1px solid #c8d1dc;border-radius:6px;cursor:pointer;font-weight:800;min-width:0}
+#deckOverlay .mini b{overflow-wrap:anywhere}
+#deckOverlay .mini .sub{font-size:9px;opacity:.85;white-space:nowrap}
+#deckOverlay .mini[data-num="1"]{background:#f3f4f6}
+#deckOverlay .mini[data-num="2"]{background:#d95656;color:white;border-color:#f19b9b}
+#deckOverlay .mini[data-num="3"]{background:#f0ce4f}
+#deckOverlay .mini[data-num="4"]{background:#67a96c;color:white;border-color:#a4d9a8}
+#deckOverlay .mini[data-num="5"]{background:#4385d2;color:white;border-color:#9bc8ff}
+#deckOverlay .mini[data-num="6"]{background:#8b6ac4;color:white;border-color:#c5a9f2}
+#deckOverlay .mini[data-num="7"]{background:#737d8b;color:white;border-color:#c2c9d2}
+#deckOverlay .mini[data-num="L"]{background:#d8b99b}
+#deckOverlay .mini[data-num="S"]{background:#3d304f;color:white;border-color:#a28ac7}
+#deckOverlay .miniwrap{position:relative;min-width:0;display:flex}
+#deckOverlay .miniwrap .mini{width:100%}
+#deckOverlay .remove{position:absolute;right:2px;top:2px;padding:0;width:16px;height:16px;line-height:12px;font-size:11px;background:#142339c9;border:0;color:#fff;border-radius:4px;z-index:1}
+#deckOverlay .empty{border:1px dashed #64809a;background:#0b1929;color:#8ba7c2;min-height:44px;font-size:18px;padding:0}
+#deckOverlay .deckrows.full .slots{grid-template-columns:repeat(auto-fit,minmax(80px,1fr))!important}
+#deckOverlay .deckrows.full .miniwrap{display:block}
+#deckOverlay .deckrows.full .card{width:100%;height:126px;min-height:126px;padding:5px 5px 24px}
+#deckOverlay .deckrows.full .card .num{font-size:20px}
+#deckOverlay .deckrows.full .card .name{font-size:10px;min-height:22px}
+#deckOverlay .deckrows.full .card .meta{font-size:9px}
+#deckOverlay .deckrows.full .card .tribe-icon{width:22px;height:22px;left:4px;bottom:3px}
+#deckOverlay .deckrows.full .card .cost{width:17px;height:17px;font-size:10px}
+#deckOverlay .deckrows.full .remove{top:auto;bottom:3px;right:3px;width:21px;height:21px}
+#deckOverlay .stats{border-top:1px solid #40536a;background:#0e1c2d;padding:8px 10px;display:grid;gap:7px}
+#deckOverlay .progressline{display:flex;align-items:center;gap:8px;font-size:11px}
+#deckOverlay .progress{height:6px;border-radius:99px;background:#26394b;flex:1;overflow:hidden}
+#deckOverlay .progress i{display:block;height:100%;background:linear-gradient(90deg,#5889db,#85dfbb);transition:width .18s}
+#deckOverlay .analysis{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:8px}
+#deckOverlay .curve,#deckOverlay .summary{border:1px solid #40536a;background:#0a1726;border-radius:8px;padding:7px 9px;min-width:0}
+#deckOverlay .curve-head{display:flex;justify-content:space-between;align-items:center;gap:4px}
+#deckOverlay .curve-head small{font-size:10px;color:var(--muted)}
+#deckOverlay .bars{display:grid;grid-template-columns:repeat(4,1fr);height:91px;gap:12px;margin-top:2px;align-items:end}
+#deckOverlay .bar{height:100%;display:grid;grid-template-rows:15px minmax(0,1fr) 18px;align-items:end;text-align:center;font-size:11px}
+#deckOverlay .bar .count{font-weight:800}
+#deckOverlay .track{height:100%;display:flex;align-items:end;justify-content:center;border-bottom:1px solid #43556b;background:repeating-linear-gradient(to top,transparent 0,transparent calc(25% - 1px),#32465c55 calc(25% - 1px),#32465c55 25%)}
+#deckOverlay .fill{width:62%;border-radius:3px 3px 0 0;transition:height .2s}
+#deckOverlay .cost0{background:#f4f5f7;color:#17202a}
+#deckOverlay .cost1{background:#d93636;color:white}
+#deckOverlay .cost2{background:#f0ce4f;color:#17202a}
+#deckOverlay .cost3{background:#2878d0;color:white}
+#deckOverlay .costlabel{justify-self:center;border-radius:100%;width:17px;height:17px;line-height:17px;font-weight:800}
+#deckOverlay .summary dl{margin:7px 0 0;font-size:12px;display:grid;grid-template-columns:1fr auto;gap:5px}
+#deckOverlay .summary dt{color:#a9bdd2}
+#deckOverlay .summary dd{margin:0;font-weight:700}
+#deckOverlay .utility{justify-content:flex-end}
+#deckOverlay .utility button{font-size:11px;padding:5px 9px}
+#deckOverlay .status{min-height:16px;color:#ebcb84;font-size:11px;overflow-wrap:anywhere}
+#deckOverlay .error{color:#ffb4a9}
+#deckOverlay .empty-msg{grid-column:1/-1;padding:24px;color:var(--muted)}
+#deckOverlay dialog{background:#142539;color:var(--text);border:1px solid #c9a963;border-radius:12px;max-width:min(500px,94vw);max-height:90dvh;padding:16px;overflow:auto}
+#deckOverlay dialog::backdrop{background:#000b}
+#deckOverlay .detail-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+#deckOverlay .detail-body{display:flex;align-items:flex-start;gap:16px;margin:12px 0}
+#deckOverlay .detail-body .card{flex:0 0 126px}
+#deckOverlay .detail-copy{flex:1;min-width:0;line-height:1.7;white-space:pre-wrap;font-size:13px}
+#deckOverlay .detail-buttons{display:flex;gap:8px;justify-content:flex-end}
+#deckOverlay .smallnote{font-size:10px;color:var(--muted)}
+@media (max-width:1000px){#deckOverlay header{height:40px;padding:0 10px}
+#deckOverlay .brand{font-size:16px}
+#deckOverlay .brand small{font-size:8px}
+#deckOverlay .layout{height:calc(100dvh - 40px);padding:5px;gap:5px;grid-template-columns:minmax(0,55fr) minmax(0,45fr)}
+#deckOverlay .panel-head{padding:5px 8px}
+#deckOverlay h2{font-size:13px}
+#deckOverlay .deck-headcount{font-size:18px}
+#deckOverlay .filters{padding:5px;gap:4px}
+#deckOverlay .filterline{grid-template-columns:1.1fr .7fr 1.4fr .9fr 1fr;gap:3px}
+#deckOverlay .filterline select,#deckOverlay .filterline input{font-size:10px;padding:3px}
+#deckOverlay .filterline label{font-size:9px}
+#deckOverlay .tabs button{font-size:10px;min-width:22px;padding:4px 5px}
+#deckOverlay .searchline input,#deckOverlay .searchline button{padding:4px 6px;font-size:11px}
+#deckOverlay .tabs label{font-size:10px}
+#deckOverlay .catalog{grid-template-columns:repeat(auto-fill,minmax(116px,1fr));gap:6px;padding:6px}
+#deckOverlay .tile .card{width:116px;height:177px;min-height:177px}
+#deckOverlay .tile .add{width:116px}
+#deckOverlay .decktools{padding:4px 5px;gap:3px}
+#deckOverlay .decktools input{font-size:11px;padding:4px}
+#deckOverlay .decktools button{font-size:10px;padding:4px}
+#deckOverlay .deckrows{padding:5px;gap:3px}
+#deckOverlay .deckrow{grid-template-columns:34px minmax(0,1fr);gap:3px}
+#deckOverlay .slots{gap:3px}
+#deckOverlay .mini{min-height:38px;font-size:9px;padding:3px 11px 3px 3px}
+#deckOverlay .mini .sub{font-size:8px}
+#deckOverlay .group,#deckOverlay .empty{min-height:38px}
+#deckOverlay .group{font-size:11px}
+#deckOverlay .remove{width:13px;height:13px;font-size:10px}
+#deckOverlay .stats{padding:5px;gap:4px}
+#deckOverlay .curve,#deckOverlay .summary{padding:4px 6px}
+#deckOverlay .bars{height:61px;gap:6px}
+#deckOverlay .bar{grid-template-rows:12px minmax(0,1fr) 14px;font-size:10px}
+#deckOverlay .costlabel{width:14px;height:14px;line-height:14px}
+#deckOverlay .summary dl{font-size:10px;gap:3px;margin-top:4px}
+#deckOverlay .curve-head small{font-size:9px}
+#deckOverlay h3{font-size:11px}
+#deckOverlay .utility button{padding:3px 6px;font-size:10px}
+#deckOverlay .status{font-size:10px;min-height:12px}}
+@media (max-height:480px) and (orientation:landscape){#deckOverlay .catalog{grid-template-columns:repeat(auto-fill,minmax(100px,1fr))}
+#deckOverlay .tile .card{width:100px;height:128px;min-height:128px;padding:5px 6px 26px;gap:3px}
+#deckOverlay .tile .card .num{font-size:22px}
+#deckOverlay .tile .card .name{font-size:11px;min-height:24px}
+#deckOverlay .tile .card .meta{font-size:10px}
+#deckOverlay .tile .card .tribe-icon{width:25px;height:25px;bottom:3px;left:5px}
+#deckOverlay .tile .add{width:100px;min-height:23px;padding:3px;font-size:10px}
+#deckOverlay .tabs .spacer{display:none}
+#deckOverlay .tabs label{font-size:9px;gap:2px}
+#deckOverlay .tabs input{margin:0}
+#deckOverlay .tabs button{padding:3px 4px;min-width:20px}
+#deckOverlay .tabs{gap:3px}
+#deckOverlay .header-right .smallnote{display:none}
+#deckOverlay .stats .status{display:none;position:fixed;bottom:4px;left:10px;max-width:48vw;background:#0b1829ee;border:1px solid #5a6b7d;border-radius:5px;padding:3px 5px;z-index:5;pointer-events:none}
+#deckOverlay .analysis{gap:4px}
+#deckOverlay .bars{height:49px}
+#deckOverlay .utility{gap:3px}
+#deckOverlay .filterline label{gap:1px}
+#deckOverlay .deckrows{min-height:60px}
+#deckOverlay .catalog{min-height:50px}}
+@media (max-width:600px) and (orientation:portrait){#deckOverlay header{height:auto;min-height:45px}
+#deckOverlay .header-right .smallnote{display:none}
+#deckOverlay .layout{height:auto;grid-template-columns:1fr}
+#deckOverlay .left{height:65dvh;min-height:360px}
+#deckOverlay .right{height:75dvh;min-height:440px}
+#deckOverlay .brand small{display:none}
+#deckOverlay .filterline{grid-template-columns:1fr 1fr 1.3fr}
+#deckOverlay .deckrows{min-height:100px}}
+#deckOverlay .mini .sub{display:flex;align-items:center;gap:3px;opacity:1;white-space:normal}
+#deckOverlay .mini .cost{position:static;flex:0 0 16px;width:16px;height:16px;font-size:10px;line-height:1;box-shadow:0 0 0 1px #17202a55}
+#deckOverlay .mini .sub{font-size:9px}
+#deckOverlay .tribe-counts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 8px;margin-top:4px}
+#deckOverlay .tribe-count{display:flex;gap:4px;align-items:center;min-width:0;font-size:12px;white-space:nowrap}
+#deckOverlay .tribe-count .tribe-icon{position:static;width:24px;height:24px;flex:0 0 24px}
+#deckOverlay .effect-link{display:inline;background:none;color:#83d4ff;border:0;padding:0;border-radius:0;font:inherit;text-align:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer;white-space:normal;overflow-wrap:anywhere}
+#deckOverlay .effect-link.keyword{color:#f1d392}
+#deckOverlay .detail-nav{display:flex;align-items:center;gap:6px}
+#deckOverlay .reference-note{display:block;color:#9db1c7;font-size:11px;margin-top:8px}
+#deckOverlay .detail-copy b{display:block;margin-bottom:4px}
+#deckOverlay .detail-copy p{margin:0}
+#deckOverlay .detail-body .card{cursor:default}
+#deckOverlay #dl-keywordDialog p{line-height:1.8;white-space:pre-wrap}
+#deckOverlay #dl-keywordDialog{width:min(480px,94vw)}
+#deckOverlay #dl-detail{width:min(570px,94vw)}
+@media (max-width:1000px){#deckOverlay .mini .cost{width:13px;height:13px;flex-basis:13px;font-size:9px}
+#deckOverlay .mini .sub{font-size:8px;gap:2px}
+#deckOverlay .tribe-counts{gap:1px 4px}
+#deckOverlay .tribe-count{font-size:10px;gap:3px}
+#deckOverlay .tribe-count .tribe-icon{width:19px;height:19px;flex-basis:19px}}
+@media (max-height:480px) and (orientation:landscape){#deckOverlay .tribe-count .tribe-icon{width:16px;height:16px;flex-basis:16px}
+#deckOverlay .tribe-counts{gap:0 4px}
+#deckOverlay .tribe-count{font-size:10px}
+#deckOverlay .detail-body{gap:10px}
+#deckOverlay .detail-copy{font-size:12px}}
+#deckOverlay .mini{padding-right:5px}
+#deckOverlay .mini b{padding-right:11px}
+#deckOverlay .mini .sub{flex-wrap:wrap;gap:3px;line-height:1.1}
+#deckOverlay .deck-bp{display:inline-flex;align-items:center;gap:3px;white-space:nowrap;flex:none}
+#deckOverlay .mini .tribe-icon,#deckOverlay .deckrows.full .card .deck-bp .tribe-icon{position:static;width:18px;height:18px;flex:0 0 18px}
+#deckOverlay .deckrows.full .card .deck-bp{display:flex}
+#deckOverlay .deckrows.full .card .deck-bp .tribe-icon{width:18px;height:18px;flex-basis:18px}
+@media (max-width:1000px){#deckOverlay .mini{padding-right:3px}
+#deckOverlay .mini b{padding-right:9px}
+#deckOverlay .mini .sub,#deckOverlay .deck-bp{gap:2px}
+#deckOverlay .mini .tribe-icon{width:14px;height:14px;flex-basis:14px}}
+#deckOverlay{box-sizing:border-box;padding:0!important;overflow:auto;align-items:stretch;background:radial-gradient(ellipse at 20% 0,#263b54,#0a1422 65%);font:14px system-ui,-apple-system,"Yu Gothic",Meiryo,sans-serif;color:#edf3fa;z-index:1000;}
+#deckOverlay .deck-dialog{width:100%;max-width:none;max-height:none;height:100%;border:0;border-radius:0;padding:0;background:transparent;box-shadow:none;display:flex;flex-direction:column;overflow:auto}
+#deckOverlay #deckGroups{display:block;min-height:0;height:100%;width:100%}
+#deckOverlay .layout{width:100%;max-width:none;margin:0;overflow:hidden}
+#deckOverlay header{position:static;flex:none;width:100%;max-width:none;margin:0;box-sizing:border-box}
+#deckOverlay .panel{margin:0;padding:0;max-width:none}
+#deckOverlay .panel-head{flex:none}
+#deckOverlay .decktools{flex:none;display:flex;flex-wrap:wrap}
+#deckOverlay #deckSlotSelect{max-width:48%;min-width:0;font-size:11px;padding:5px}
+#deckOverlay #deckNameInput{flex:1;min-width:100px}
+#deckOverlay #deckStatus{position:static;margin:0;padding:0;background:none;border:0;border-radius:0;min-height:14px;font-size:11px;line-height:1.25;color:#ebcb84;overflow-wrap:anywhere}
+#deckOverlay #deckStatus.error{color:#ffb3b3}#deckOverlay #deckStatus.ok{color:#a8f0c0}
+#deckOverlay .mini{min-height:45px;margin:0;box-shadow:none}#deckOverlay .mini .sub{display:flex;align-items:center;flex-wrap:wrap}#deckOverlay .deck-bp{display:inline-flex;align-items:center;white-space:nowrap;flex:none;gap:3px}
+#deckOverlay .mini .tribe-icon,#deckOverlay .deckrows.full .deck-bp .tribe-icon{position:static!important;inset:auto!important;width:18px;height:18px;flex:0 0 18px}
+#deckOverlay .deckrows.full .card:has(>.tribe-icon){padding-bottom:24px!important}
+#deckOverlay dialog{position:fixed;margin:auto;inset:0;box-sizing:border-box;z-index:100000;max-height:90vh;overflow:auto}
+#deckOverlay dialog:not([open]){display:none}
+#deckOverlay .tile .card{margin:0}#deckOverlay .stats{flex:none}
+#deckOverlay .deckrows.full .card{box-sizing:border-box;min-width:0}
+#deckOverlay .deckrows.full .card .deck-bp{font-size:9px}
+@media(max-width:1000px){#deckOverlay .mini{min-height:38px}#deckOverlay .mini .tribe-icon{width:14px;height:14px;flex-basis:14px}#deckOverlay #deckStatus{font-size:10px}#deckOverlay #deckSlotSelect{padding:3px;font-size:10px}}
+@media(max-height:480px) and (orientation:landscape){#deckOverlay #deckStatus{display:block;min-height:12px}#deckOverlay .layout{height:calc(100dvh - 40px)}#deckOverlay .decktools{padding:3px;gap:3px}#deckOverlay .stats{gap:3px;padding:4px}#deckOverlay .deckrows{min-height:54px}}
+@media(max-width:600px) and (orientation:portrait){#deckOverlay .layout{height:auto;overflow:visible}#deckOverlay #deckGroups{height:auto}#deckOverlay .deck-dialog{height:auto}}
+#deckOverlay{z-index:12000}
+#deckOverlay{z-index:100000}
+/* Avoid clipping compact BP/tribe display. Keep the rows vertically scrollable. */
+#deckOverlay .deck-bp{max-width:100%}
+@media(max-height:480px) and (orientation:landscape){#deckOverlay .decktools{gap:3px}#deckOverlay .decktools #deckNameInput{min-width:70px}#deckOverlay .decktools #deckSlotSelect{max-width:40%}#deckOverlay .deckrows{flex:1 1 0}}
+
+/* Deck Lab v4: fixed five-column catalog and directional drag-and-drop. */
+#deckOverlay .layout{height:100%;grid-template-columns:minmax(0,55fr) minmax(0,45fr);padding:6px;gap:6px;overflow:hidden}
+#deckOverlay .panel-head{flex-wrap:wrap;gap:5px;padding:6px 8px}
+#deckOverlay .dl-heading,#deckOverlay .dl-head-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+#deckOverlay .dl-heading h2{white-space:nowrap}
+#deckOverlay .dl-compact-toggle{display:none}
+#deckOverlay .catalog{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:6px;min-height:64px;align-items:start}
+#deckOverlay .catalog .tile{align-items:stretch;min-width:0}
+#deckOverlay .tile .card{width:100%;height:auto;min-height:174px;padding:7px 5px 31px;gap:4px}
+#deckOverlay .tile .card .num{font-size:25px}
+#deckOverlay .tile .card .name{font-size:14px;min-height:0;line-height:1.23;word-break:break-word}
+#deckOverlay .tile .card .meta{font-size:12px;line-height:1.2;overflow-wrap:anywhere}
+#deckOverlay .tile .card .tribe-icon{width:25px;height:25px;left:4px;bottom:3px}
+#deckOverlay .tile .add{width:100%;font-size:13px;min-height:44px;padding:5px 2px;line-height:1.2;overflow-wrap:anywhere;white-space:normal}
+#deckOverlay .mini b{padding-right:0}
+#deckOverlay .mini{font-size:13px;min-height:60px;padding:5px;white-space:normal}
+#deckOverlay .mini .sub,#deckOverlay .deckrows.full .card .deck-bp{font-size:11px;white-space:normal}
+#deckOverlay .deck-bp{white-space:normal;flex-wrap:wrap;min-width:0}
+#deckOverlay .deckrows.full .card{height:auto;min-height:150px;padding:5px 4px 25px}
+#deckOverlay .deckrows.full .card .name{font-size:13px;min-height:0;overflow-wrap:anywhere}
+#deckOverlay .deckrows.full .card .meta{font-size:11px;overflow-wrap:anywhere}
+#deckOverlay .deckrows{min-height:64px}
+#deckOverlay #deckStatus{flex:none;display:block;padding:4px 7px;font-size:12px;min-height:22px;max-height:44px;overflow:auto}
+#deckOverlay .catalog .card[data-detail],#deckOverlay .deckrows [data-detail]{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab}
+#deckOverlay .dl-drag-source{opacity:.48!important;cursor:grabbing}
+#deckOverlay .dl-drop-ready{outline:2px dashed #a6d6ff;outline-offset:-3px}
+#deckOverlay .dl-drop-hover{outline:3px solid #f5d47e;outline-offset:-4px;background:#234c4c}
+.dl-drag-ghost{position:fixed;z-index:2147483647;pointer-events:none;transform:translate(-50%,-110%);max-width:180px;padding:12px 16px;border:2px solid #eac77b;border-radius:9px;background:#142539;color:white;font:700 15px system-ui,sans-serif;box-shadow:0 6px 20px #0008;overflow-wrap:anywhere}
+@media (max-width:1000px),(max-height:600px),(pointer:coarse){
+ #deckOverlay .layout{height:100%;padding:4px;gap:4px;grid-template-columns:minmax(0,55fr) minmax(0,45fr)}
+ #deckOverlay .left,#deckOverlay .right{height:auto;min-height:0}
+ #deckOverlay .deck-dialog,#deckOverlay #deckGroups{height:100%;min-height:0}
+ #deckOverlay .dl-compact-toggle{display:inline-flex;align-items:center;justify-content:center}
+ #deckOverlay .filters,#deckOverlay .decktools,#deckOverlay .stats{display:none}
+ #deckOverlay.dl-filters-open .filters{display:grid;max-height:50%;overflow:auto;flex:none}
+ #deckOverlay.dl-tools-open .decktools{display:flex;max-height:45%;overflow:auto}
+ #deckOverlay.dl-stats-open .stats{display:grid;max-height:42%;overflow:auto}
+ #deckOverlay .panel-head{padding:4px;gap:4px;justify-content:flex-start}
+ #deckOverlay .panel-head h2{font-size:16px}
+ #deckOverlay .dl-heading,#deckOverlay .dl-head-actions{gap:4px}
+ #deckOverlay .deck-headcount{font-size:20px}
+ #deckOverlay .deck-headcount small{font-size:12px}
+ #deckOverlay button:not(.effect-link),#deckOverlay .card[role=button]{min-height:44px}
+ #deckOverlay button:not(.effect-link){font-size:15px;padding:6px 8px;line-height:1.2}
+ #deckOverlay .tabs button{min-width:34px;padding:6px}
+ #deckOverlay input:not([type=checkbox]),#deckOverlay select{font-size:16px!important;min-height:44px;padding:5px}
+ #deckOverlay .tabs input{width:20px;height:20px}
+ #deckOverlay .filterline{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ #deckOverlay .filterline label,#deckOverlay .tabs label,#deckOverlay .muted{font-size:13px}
+ #deckOverlay .searchline input{min-width:0}
+ #deckOverlay .decktools #deckSlotSelect{max-width:100%}
+ #deckOverlay .decktools #deckNameInput{min-width:100px}
+ #deckOverlay .tile .card{min-height:152px;padding:5px 3px 26px}
+ #deckOverlay .tile .card .num{font-size:24px}
+ #deckOverlay .tile .card .name{font-size:13px}
+ #deckOverlay .tile .card .meta{font-size:12px}
+ #deckOverlay .tile .card .cost{width:18px;height:18px;font-size:11px;right:3px;top:3px}
+ #deckOverlay .tile .card .tribe-icon{width:22px;height:22px}
+ #deckOverlay .tile .add{font-size:13px;padding:4px 1px;min-height:44px}
+ #deckOverlay .catalog{gap:4px;padding:4px}
+ #deckOverlay .deckrow{grid-template-columns:42px minmax(0,1fr)}
+ #deckOverlay .group,#deckOverlay .empty,#deckOverlay .mini{min-height:60px}
+ #deckOverlay .mini{font-size:12px;padding:4px 2px}
+ #deckOverlay .mini .sub,#deckOverlay .deck-bp{font-size:11px}
+ #deckOverlay .group small{font-size:12px}
+ #deckOverlay .progressline,#deckOverlay .tribe-count,#deckOverlay .detail-copy,#deckOverlay .summary dl{font-size:14px}
+ #deckOverlay h3{font-size:15px}
+ #deckOverlay .detail-body{flex-wrap:wrap}
+ #deckOverlay .detail-copy{min-width:0}
+}
+/* The existing PWA rotates portrait touch devices to virtual landscape. */
+@media(pointer:coarse) and (orientation:portrait){
+ #deckOverlay{width:100dvh;height:100dvw}
+ #deckOverlay .layout{height:100%;width:100%}
+ #deckOverlay dialog{max-width:90dvh;max-height:90dvw}
+}
+@media (max-width:600px) and (orientation:portrait) and (pointer:fine){
+ #deckOverlay .layout{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr)}
+}
+
+/* Deck Lab v6: equal-width panels, compact deck cards; keep information panels open by default. */
+#deckOverlay .layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);height:100%;min-height:0}
+#deckOverlay .dl-compact-toggle{display:inline-flex;align-items:center;justify-content:center}
+#deckOverlay .filters,#deckOverlay .decktools,#deckOverlay .stats{display:none}
+#deckOverlay.dl-filters-open .filters{display:grid;flex:0 1 auto;min-height:0;max-height:38%;overflow:auto}
+#deckOverlay.dl-tools-open .decktools{display:flex;flex:0 1 auto;min-height:0;max-height:25%;overflow:auto}
+#deckOverlay.dl-stats-open .stats{display:grid;flex:0 1 auto;min-height:0;max-height:30%;overflow:auto}
+#deckOverlay .panel-head{max-height:35%;overflow:auto;flex:0 0 auto}
+#deckOverlay .catalog,#deckOverlay .deckrows{flex:1 0 88px;min-height:88px;overscroll-behavior:contain}
+#deckOverlay .deckrow{flex:0 0 auto;align-items:stretch}
+#deckOverlay .filterline{grid-template-columns:repeat(2,minmax(0,1fr))}
+#deckOverlay .filterline label:has(.bp-range){grid-column:1/-1}
+#deckOverlay .searchline input{min-width:0}
+#deckOverlay .tile .card .num{padding-right:15px}
+#deckOverlay .tile .card .cost{width:18px;height:18px;right:2px;top:3px;font-size:11px}
+#deckOverlay .tile .card .meta{min-width:0;overflow-wrap:anywhere}
+@media (max-width:1000px),(max-height:600px),(pointer:coarse){
+ #deckOverlay .layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+ #deckOverlay.dl-filters-open .filters{max-height:34%}
+ #deckOverlay.dl-tools-open .decktools{max-height:21%}
+ #deckOverlay.dl-stats-open .stats{max-height:24%}
+ #deckOverlay .tile .card .num{font-size:20px}
+ #deckOverlay .catalog{gap:3px;padding:3px}
+ #deckOverlay .tile .card{padding-left:2px;padding-right:2px}
+ #deckOverlay .tile .add{word-break:break-all}
+}
+
+/* V9: left catalog only. Keep complete names on one line and size to the actual card width. */
+#deckOverlay .catalog .tile .card{min-height:184px;padding-bottom:41px}
+#deckOverlay .catalog .tile .card .num{font-size:30px;line-height:1.1}
+#deckOverlay .catalog .tile .card .name{font-size:17px;font-weight:800;line-height:1.25;min-width:0;min-height:0;white-space:nowrap;overflow-wrap:normal;word-break:normal;overflow:hidden;letter-spacing:normal}
+#deckOverlay .catalog .tile .card .meta{font-size:14px;line-height:1.2}
+#deckOverlay .catalog .tile .card .cost{width:23px;height:23px;font-size:14px;right:3px;top:3px}
+#deckOverlay .catalog .tile .card .tribe-icon{width:34px;height:34px;left:4px;bottom:4px}
+@media(max-width:1000px),(max-height:600px),(pointer:coarse){
+ #deckOverlay .catalog .tile .card{min-height:162px;padding-bottom:35px;gap:3px}
+ #deckOverlay .catalog .tile .card .num{font-size:25px}
+ #deckOverlay .catalog .tile .card .name{font-size:15px}
+ #deckOverlay .catalog .tile .card .meta{font-size:13px}
+ #deckOverlay .catalog .tile .card .cost{width:21px;height:21px;font-size:13px}
+ #deckOverlay .catalog .tile .card .tribe-icon{width:29px;height:29px;left:3px;bottom:3px}
+}
+
+#deckOverlay .catalog .tile .card .name>span{display:inline-block;white-space:nowrap;transform-origin:left center}

@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": "f806c8058c0d7f251ea6f60677099ab53edd709f62b80dc9c40fb0b12929a832",
+  "revision": "86073e4d481e06ecbc5ab597957fe7537416392dd448bafa38bc386c8c438e2b",
   "files": [
     {
       "path": "effects1/allmight-effect.css",
@@ -34,8 +34,8 @@
     },
     {
       "path": "effects1/card-catalog.js",
-      "size": 78088,
-      "sha256": "8ac802727fddbcd40e71382cdca567fe81c5bf798030912eed87457f02267ea9"
+      "size": 78755,
+      "sha256": "000c786052084c6425f275bcff9d3e84a4fdd738e320feca21cc6bc98159485e"
     },
     {
       "path": "effects1/conan.css",
@@ -46,6 +46,16 @@
       "path": "effects1/daset-effect.js",
       "size": 4053,
       "sha256": "7e381c225521d3b86786466160ed3e96e64d2ba4459be41afd226d82e4a67cc0"
+    },
+    {
+      "path": "effects1/deck-lab.css",
+      "size": 31868,
+      "sha256": "3ac28d2f3b9960e28d42c660babc32bdb5933dcad713f3a81cadd394a09ca19b"
+    },
+    {
+      "path": "effects1/deck-lab.js",
+      "size": 20454,
+      "sha256": "7fad472621aef96f32d6f451979a28600f6fce251d35d20c7047870c486b0afb"
     },
     {
       "path": "effects1/doom-entry.js",
@@ -64,8 +74,8 @@
     },
     {
       "path": "effects1/game-engine.js",
-      "size": 343449,
-      "sha256": "2afece3ee284554235b88aac1dc7542c68887b7a3f12086df142f6a0877d4d9c"
+      "size": 376759,
+      "sha256": "0ac44ff6455e39932187fe5586df1da626e2afa10c581f5f0928f73cf7113f0d"
     },
     {
       "path": "effects1/gas-entry.css",
@@ -103,6 +113,16 @@
       "sha256": "227d4f9ae27bb4577507cd748c30b3dc53e1a15da11de4a48d8662131c9fa679"
     },
     {
+      "path": "effects1/infinity-entry.css",
+      "size": 3700,
+      "sha256": "075a1b5decbb912b97ea6331a29b3801fc3d6c77c81701e0339008d81467abd2"
+    },
+    {
+      "path": "effects1/infinity-entry.js",
+      "size": 14562,
+      "sha256": "64177e42a9d5942c1a877f3adbbdeb1cc69a10d680737e66959e12c1b8fdcb16"
+    },
+    {
       "path": "effects1/joker-entry.js",
       "size": 1344,
       "sha256": "03b98a74014910f35bfd5349893d9c657b1c65e4ab7a999b2b601146e0f35a45"
@@ -119,8 +139,8 @@
     },
     {
       "path": "effects1/lobby.js",
-      "size": 4861,
-      "sha256": "6aa812afec9d6ca76605d6a8a481823e68d32c898fbaa7b4b2cf38061cd95f7f"
+      "size": 5052,
+      "sha256": "c6131425711dc262f6eef573e2186a1077992a510942686121fd85076e7e77dc"
     },
     {
       "path": "effects1/luxord-entry.js",
@@ -138,6 +158,16 @@
       "sha256": "6944cb597f1a70a2bd4241b8b30e03f7837bf3995774afc6d6d1480893458ad9"
     },
     {
+      "path": "effects1/magneto-entry.css",
+      "size": 3974,
+      "sha256": "eaccc1ce2ddd1aa0c28d90b5d247c72cef023ce8a603a79ee80f9d0e1aca459b"
+    },
+    {
+      "path": "effects1/magneto-entry.js",
+      "size": 7696,
+      "sha256": "1e3aba9e513842af8cd2c72bb5bb5d79323d4d17dbba84476a2bd8010bdaa887"
+    },
+    {
       "path": "effects1/naruhodo-effect.css",
       "size": 633,
       "sha256": "7799cca9599a1c545a345d4d397dce8345747a95cd0e8104a2f4c05a48a1c45c"
@@ -149,8 +179,8 @@
     },
     {
       "path": "effects1/online-adapter.js",
-      "size": 25550,
-      "sha256": "39ce6f37ede167723d8a081d2488d2f9b569d87ce49246aaabea73d1e7b014be"
+      "size": 26210,
+      "sha256": "ace4926ff0d320c63fa41d1240a87477f879d881af50ae18ba1e6634fdecd789"
     },
     {
       "path": "effects1/online-animations.js",
@@ -159,13 +189,23 @@
     },
     {
       "path": "effects1/online-card-list.js",
-      "size": 2930,
-      "sha256": "98c0a1e1f6ec80dbae03964a1ac514b0cd8334636592d83c2a2b05c52a2c3433"
+      "size": 3422,
+      "sha256": "8e4f3af18038793c5d3b2de89b195312335a1ff79670000c83b91a0dac6bc268"
+    },
+    {
+      "path": "effects1/panther-entry.css",
+      "size": 1064,
+      "sha256": "437932a204a2d694796a1eb4e394c22f7fbb46856ad458dd0b3aeb4301962a1f"
+    },
+    {
+      "path": "effects1/panther-entry.js",
+      "size": 3980,
+      "sha256": "460a2f7d1a7372c22049e197e47a576fd5e4a6923ebecb117179f34e622043ad"
     },
     {
       "path": "effects1/reliable-audio.js",
-      "size": 9184,
-      "sha256": "fe3578d3e07d6948601d0c05cfc1c2a0f90cd7526f51dabb5a503353a498543b"
+      "size": 9311,
+      "sha256": "7526b97bfa24c5de4f0fd38508a79f89b0ff890fca512e278683cfc0fba6ad8d"
     },
     {
       "path": "effects1/sailor-details.js",
@@ -188,29 +228,34 @@
       "sha256": "f660c35799e7277cae8d4fe74aca15b92ac09ce55c2ab9daf21dd9c6de9651ab"
     },
     {
+      "path": "effects1/satan-flight-v3.js",
+      "size": 1458793,
+      "sha256": "8bb05bc1af7424b052fbe95940aba298a1520deb660daaa4dd6b7b166e587f30"
+    },
+    {
       "path": "effects1/save-transfer.css",
       "size": 799,
       "sha256": "dbe891421b541737980815882ba814c408a1ab0256c16161bd2f46375b620e36"
     },
     {
       "path": "effects1/save-transfer.js",
-      "size": 7630,
-      "sha256": "caeb946218937e32895bac20de62269d14ae201733cfd20b2805be12f2ed378b"
+      "size": 7685,
+      "sha256": "96c427fdf163a00991b1464b0ad4da09624b87ee3036e24fe06f9b03d2ba17da"
     },
     {
       "path": "effects1/shop-catalog.js",
-      "size": 844,
-      "sha256": "72dc01bc078e96b4585eb3c090644128e6cf9a0a05dd198b0e70422a7edda2bf"
+      "size": 1098,
+      "sha256": "f02175c1402415b22e7a28ab8c032631c820e06b262291cbecf47774b8c7cd44"
     },
     {
       "path": "effects1/shop.css",
-      "size": 3408,
-      "sha256": "a808511e7049eff10c22af991c19ab36f8280546260fe6d41c75bb1dd0b60276"
+      "size": 4104,
+      "sha256": "753045e9164d9ddb9af90919e26523d8ddd27cf3aa72207c95e6c48a021d6a6d"
     },
     {
       "path": "effects1/shop.js",
-      "size": 10095,
-      "sha256": "0766dda63af100f36cbd74a2b88bb80044897237a37d30aaef6848b2ef59a740"
+      "size": 10956,
+      "sha256": "56f4b9a6ed6139bb0cfe5d4ea2354ae9b83493c243d6443b3bf10f671a1579f2"
     },
     {
       "path": "effects1/spell-presentation.js",
@@ -403,9 +448,24 @@
       "sha256": "e471ec4e8f081cfe785071322a10a0961d78fc37b48dc0af467bdfe832dd69c8"
     },
     {
+      "path": "effects4/black-panther-entry.mp3",
+      "size": 38383,
+      "sha256": "8053c386b6d0919f1a089282edb867d76e31d93ad5bded5601b323209d41e32b"
+    },
+    {
+      "path": "effects4/black-panther.png",
+      "size": 2363764,
+      "sha256": "b363bf80acd2f82b7d331ef34921dd1882fe0c4843a4cd0a59323a3a89a6f746"
+    },
+    {
       "path": "effects4/daset-audio.mp3",
       "size": 42448,
       "sha256": "4b5e4d03bb4eaa37015fd927f59e1862374992078dc263d485223ca477b92991"
+    },
+    {
+      "path": "effects4/deck-hand-in-hand.mp3",
+      "size": 2861933,
+      "sha256": "5cdba66f44dad0f3d8b4b9eaac0d5163758cabb3861379cb4408cc25c062f547"
     },
     {
       "path": "effects4/defeat.mp3",
@@ -554,13 +614,13 @@
     },
     {
       "path": "effects4/online-empty.mp3",
-      "size": 1371396,
-      "sha256": "bc8fb2e5238af7234f4823c40bdbb5c4ba9aee0d30930e074c02992361bf46d6"
+      "size": 1298289,
+      "sha256": "cffb9de4683e2a04d7b07793c18bbc7f24076f83cc0886ecc3a983f407bf1087"
     },
     {
       "path": "effects4/online-normal.mp3",
-      "size": 3201379,
-      "sha256": "75d8ae6ae70d51fb84497f2434df008408b6fb96aa63efa7e5cba0270e3ee8e1"
+      "size": 3018224,
+      "sha256": "d21dd4d5238ab45f1da3c8003d695602380402c2ea56512125be04019edbd363"
     },
     {
       "path": "effects4/rufus-entry.mp3",
@@ -624,8 +684,8 @@
     },
     {
       "path": "effects4/solo-empty.mp3",
-      "size": 5062608,
-      "sha256": "80ffda1127762d553b6cc027b5103fac04620a731de6ba90dd33d1327dd3bf30"
+      "size": 2898444,
+      "sha256": "872d0cf124621ff2070baabacd64eab5a5d1f79bbc2a963e2bbc4744f2ce1c1f"
     },
     {
       "path": "effects4/spiderman-entry.mp3",
@@ -641,6 +701,11 @@
       "path": "effects4/tanjiro-hinokami.mp3",
       "size": 81643,
       "sha256": "db8a342bb1dbcd1145614c1b67a9c184da535c010b022553e8c8a35a9ba6eb28"
+    },
+    {
+      "path": "effects4/thanos-snap.mp3",
+      "size": 60162,
+      "sha256": "be2b819cd0cfee94d2eb7d13d308f452bd151401bc15c6ccaaa372d2b979340d"
     },
     {
       "path": "effects4/tomodachi-bgm.mp3",
@@ -669,8 +734,8 @@
     },
     {
       "path": "effects4/wicked-spirit.mp3",
-      "size": 3000162,
-      "sha256": "fe79f96be595025bd8907df862196b1ad7abd497d4841309b9dfc4d3e32aa006"
+      "size": 2944442,
+      "sha256": "00fe9ac0fa31d4be7de300ded307f2fa6acfc97e1fa8a82e990ca1402a84b16a"
     },
     {
       "path": "effects4/zenmai.jpg",
@@ -689,8 +754,8 @@
     },
     {
       "path": "index.html",
-      "size": 49997,
-      "sha256": "dc4d065fd6b0c649c21fbda040c80a6d09f6b4c69c75f90ff3e897ff23587fbd"
+      "size": 55886,
+      "sha256": "c01a0d35ff7df4729d5ff0c2515488a7e89c25395f69a8d9b890282ea68a06b9"
     },
     {
       "path": "manifest.webmanifest",
@@ -699,13 +764,13 @@
     },
     {
       "path": "online-mode-4.html",
-      "size": 48791,
-      "sha256": "ea710162e40dea9b2df312630db98731cf55a4adcd44b773d7c0ff3315f1ed42"
+      "size": 53959,
+      "sha256": "6e810cd2d1989a0643af9921be4bc3eb517b028dc82a566534e3284e19a43c6a"
     },
     {
       "path": "online-mode.html",
-      "size": 48462,
-      "sha256": "a4e3e2106e72ca6581ab0b47102c5a990c82a164490c5f349201747443099374"
+      "size": 53630,
+      "sha256": "a0dab7267dfc11d0f515be7268cbc50b1b9b9c6c6843a1faeb71dda12441bc78"
     },
     {
       "path": "pwa/app-icon-180.png",

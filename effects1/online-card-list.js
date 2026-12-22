@@ -18,3 +18,9 @@ window.DAISHUGO_ONLINE_CARD_NAMES.push('セーラームーン');
 // OB5: playable cards (tokens are excluded from deck construction).
 window.DAISHUGO_OB5_CARD_NAMES = ['ムーミン','ジバニャン','ティンカーベル','セーラームーン','関東野菜連合','しずくちゃん','レム','ドラパルト','戸愚呂弟','マスターオブマスター','油屋','ジョーカー','シキ','リブラ','サタン'];
 window.DAISHUGO_ONLINE_CARD_NAMES.push('サタン');
+
+// 2026-12-19: new cards and shop cards. Tokens are intentionally not selectable.
+window.DAISHUGO_ONLINE_CARD_NAMES.push("ブルースバナー","アイアンマン","フリーレン","グリーンゴブリン","ドラえもん","マグニートー","ブラックパンサー","ドクターストレンジ","スカーレットウィッチ","サノス");
+
+// 2026-12-20: newly implemented regular cards.
+window.DAISHUGO_ONLINE_CARD_NAMES.push("シナモン","後藤ひとり","20世紀博");

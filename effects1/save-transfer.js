@@ -1,7 +1,7 @@
 /* OB5 portable encrypted player backup. No Firebase permissions required. */
 (function(root){
 'use strict';
-const exact=new Set(['daishugo.customDeck.v1','daishugo.customDecks.v1','daishugo.activeDeckSlot.v1','daishugo.playerName.v1','daishugo.titleStats.v1','daishugo.selectedTitle.v1','daishugo.cpuDifficulty','daishugo.ai05','daishugo.lobby.frame','daishugo.lobby.motion','daishugo.shopPurchases.v1','daishugo.shopPurchases.v1.grant.20261123-entry-repair']);
+const exact=new Set(['daishugo.customDeck.v1','daishugo.customDecks.v1','daishugo.activeDeckSlot.v1','daishugo.playerName.v1','daishugo.titleStats.v1','daishugo.selectedTitle.v1','daishugo.cpuDifficulty','daishugo.ai05','daishugo.lobby.frame','daishugo.lobby.motion','daishugo.shopPurchases.v1','daishugo.shopPurchases.v1.grant.20261123-entry-repair','daishugo.shopPurchases.v1.grant.20261222-ob6-release']);
 const allowed=k=>exact.has(k)||/^daishugo\.shopPurchases\.v1\.login\.\d{4}-\d{2}-\d{2}$/.test(k)||/^daishugo\.volume\.[\w-]+$/.test(k)||/^daishugo\.titleCommitted\.[\w.:-]+$/.test(k);
 const limit=4*1024*1024;
 function snapshot(s){const data=Object.create(null);for(let i=0;i<s.length;i++){const k=s.key(i);if(allowed(k))data[k]=s.getItem(k);}return {version:1,game:'DAISHUGO',savedAt:new Date().toISOString(),data};}

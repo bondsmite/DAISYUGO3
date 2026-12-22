@@ -169,9 +169,11 @@ function doomSpellValue(s,c,p){
     }
     case 'キラー':return p.deck.length?4:-Infinity;
     case 'ビッグライト':return c.number!=='L'?2:-Infinity;
+    case '20世紀博':return !canPlay(c,p)?12:(G.revolution&&Number(c.number)>=4?6:1);
     case 'キュリア':return c.tribe==='龍種族'&&!G.revolution?(c.name==='メルゼナ'?25:5):-Infinity;
     case 'サラマンダーブレス':return c.tribe==='龍種族' && !G.players.some(o=>o!==p&&o.hand.length+o.deck.length<=3)?(publicComboThreat(p)?20:6):-Infinity;
     case 'ハッスルねじ':return (p.turnVisits||1)>=3?4:-Infinity;
+    case 'パワーストーン':case 'マインドストーン':case 'タイムストーン':case 'リアリティストーン':case 'スペースストーン':case 'ソウルストーン':return 8;
     default:return -Infinity;
   }
 }
@@ -392,7 +394,8 @@ function mkDeck(customNames = null) {
     throw new Error("デッキ構成エラー：" + d.length + "枚（35枚必要）");
   if (new Set(d.map((c) => c.name)).size !== 35)
     throw new Error("デッキ構成エラー：同名カードが重複しています。");
-  return shuffle(d.map((c, i) => cloneCard(c, "d" + i)));
+  const actual=d.some(c=>c.name==='サノス') ? [...d.filter(c=>c.kind!=='spell'), ...infinityStoneNames.map(name=>DATA.catalog.find(c=>c.name===name))] : d;
+  return shuffle(actual.map((c,i)=>{const card=cloneCard(c,"d"+i);if(card.token){card.tokenSource='サノス';recordCardOrigin(card,'サノス','試合開始時に生成されたストーン');}return card;}));
 }
 function log(s) {
   if (!G || !isMatchLog(s)) return;
@@ -404,7 +407,7 @@ function resetSunrakuEffect(card) {
   if (card?.yoshiBoost) { card.bp -= 6000; delete card.yoshiBoost; }
   if (card && card.name === "サンラク") {
     card.number = "1";
-    card.cost = card.arceusDiscount?0:1;
+    card.cost = (card.arceusDiscount||card.thanosZeroCost)?0:1;
     delete card.sunrakuBoost;
   }
 }
@@ -536,6 +539,10 @@ function finishSunraku(returnCards) {
   afterAction(activeHumanSeat());
 }
 function newGame() {
+  clearMagnetoEntry();
+  clearInfinityEntry(false);
+  clearPantherEntry(false);
+  stopDeckBuilderBgm(true,false);
   clearShikiScene();
   locked=false;
   resetMatchOutcome();
@@ -599,6 +606,7 @@ function newGame() {
     turn: 0,
     revolution: false,
     sherryRestoreRevolution: null,
+    sherryRestoreConflict: null,
     conflict: false,
     forbiddenNumber: null,
     forbiddenNumbers: [],
@@ -694,12 +702,15 @@ function newGame() {
         : soloDeck
       : p.doomAI ? buildStrategyDeck(p.strategy) : buildComDeckNames();
     const deck = mkDeck(names);
+    const soulIndex=deck.findIndex(card=>card.name==='ソウルストーン'&&card.tokenSource==='サノス');
+    const soul=soulIndex>=0?deck.splice(soulIndex,1)[0]:null;
     p.hand = deck.splice(0, 5);
     // A follower is required for every seat's opening selection.
     if(!p.hand.some(card=>card.kind==='follower')){
       const next=deck.findIndex(card=>card.kind==='follower');
       [p.hand[0],deck[next]]=[deck[next],p.hand[0]];
     }
+    if(soul){p.hand.push(soul);p.infinityStoneDeck=true;log(p.name+'：ソウルストーンを初期手札に加えました。');}
     p.deck = deck;
   });
   G.players.forEach((p,i)=>{p.turnVisits=0;p.titleName=onlineMode?window.onlineSeats[i].titleName||"":i===0?selectedTitle()?.name||"":"";});
@@ -828,8 +839,13 @@ function activeNumberChange(c) {
   return (G.numberChanges||[]).filter(x=>(!doubleEntry || x.sequence>(doubleEntry.numberChangeAtEntry??0)) && (c.number!=='L'||x.includeL) && (!x.cardIds||x.cardIds.includes(c.id)))
     .reduce((best,x)=>!best||x.priority>best.priority||(x.priority===best.priority&&x.sequence>best.sequence)?x:best,null);
 }
+function expoActive(){return !!G && Number.isInteger(G.expoUntilRound) && G.turn<=G.expoUntilRound;}
 function fieldNumber(c) {
- if(c.number==='L')return activeNumberChange(c)?.value ?? 8;
+  const value=fieldNumberWithoutExpo(c);
+  return expoActive()&&c.kind==='follower'&&c.number!=='L'&&value>=4&&value<=7?1:value;
+}
+function fieldNumberWithoutExpo(c) {
+ if(c.number==='L')return activeNumberChange(c)?.value ?? Math.max(1,8+(c.goblinNumberDelta||0));
  if(c.kind!=='follower')return 0;
  let n=Number(c.number)||1;
  if(!G)return n;
@@ -841,6 +857,8 @@ function fieldNumber(c) {
  if(c.name==='しずくちゃん' && G.field.some(e=>e.card.id!==c.id && isSpirit(e.card)))return 7;
  n+=libraBonus(c,'number');
  n+=c.zomaBonus||0;
+ n+=c.goblinNumberDelta||0;
+ if(c.name==='サノス'&&powerStoneActive(c))return 7;
  if(G.makimaActive)n+=c.tribe==='英種族'?2:c.tribe==='魔種族'?-2:0;
  if(c.bigLightBoost)n+=1;
  if(seat!=null && seat>=0){
@@ -866,13 +884,10 @@ function compareStart(a, b) {
 function strength(c) {
   const n = fieldNumber(c);
   if (G.conflict) return effectiveBP(c);
-  if (G.revolution) {
-    if (n === 8) return 9;
-    return 8 - n;
-  }
-  return n;
+  return G.revolution&&n===8?9:currentStrengthOrder().indexOf(n)+1;
 }
 function effectiveCost(c, p) {
+  if(c.kind==="follower"&&c.thanosZeroCost)return 0;
   if(Number.isFinite(c.oilReservedCost))return c.oilReservedCost;
   if(c.name==='戸愚呂弟' && p.hand.length<=3)return 0;
   if (c.name === "ロクサス" && p.grave.some((x) => x.name === "ソラ")) return 0;
@@ -896,12 +911,14 @@ function canPlay(c, p = G.players[G.current], spell = null) {
     spell = p.hand.find(x=>x.id===selectedSpell);
   if (spell?.name === '見張りのワード' && !spell.excelResolved && !wardTargets(p).length) return false;
   if (spell?.name === 'セレブロ' && !spell.excelResolved && !cerebroReturnChoices(p,c.id).length) return false;
-  const bonus=G.qurioBonus, used=G.qurioUsed;
+  const bonus=G.qurioBonus, used=G.qurioUsed, expo=G.expoUntilRound;
+  if(spell?.name==='20世紀博')G.expoUntilRound=G.turn+1;
   if(spell?.name==='キュリア'){G.qurioBonus=(bonus||0)+2;G.qurioUsed=true;}
   const preview=spell?.name==='鬼人薬' ? {...c,bp:Number(c.bp||0)+4000} : spell?.name==='ビッグライト' ? {...c,bigLightBoost:true} : c;
-  try{return canPlayBase(preview,p);}finally{G.qurioBonus=bonus;G.qurioUsed=used;}
+  try{return canPlayBase(preview,p)||(c.name==='マグニートー'&&!c.magnetoPrepared&&G.field.some(e=>e.card.kind==='follower'&&effectiveCost(e.card,G.players[e.player])===0&&canPlayBase(preview,p,e.card)));}finally{G.qurioBonus=bonus;G.qurioUsed=used;if(expo===undefined)delete G.expoUntilRound;else G.expoUntilRound=expo;}
 }
-function canPlayBase(c, p) {
+function canPlayBase(c, p, candidateTop=null) {
+  if(Number.isInteger(G.spaceStoneRound)&&G.spaceStoneRound===G.turn&&p.followersPlayedRound===G.turn)return false;
   if (p.forcedPassRound===G.turn) return false;
   if (c.kind !== "follower") return false;
   if(G.vegetableRound===G.turn && fieldNumber(c)!==4)return false;
@@ -917,7 +934,7 @@ function canPlayBase(c, p) {
   )
     return false;
   if (!G.field.length) return c.name!=="暁美ほむら";
-  let top = G.field[G.field.length - 1].card;
+  let top = candidateTop || G.field[G.field.length - 1].card;
   if (top.name === "梅喧" && [4,5].includes(fieldNumber(c))) return false;
   if (!G.conflict && currentNumberLabel(top) === "L" && c.name === "球磨川禊") return true;
   if (top.name === "雪ミク" && effectiveBP(c) <= effectiveBP(top)) return false;
@@ -929,6 +946,7 @@ function canPlayBase(c, p) {
   return false;
 }
 function render() {
+  if(!G){clearMagnetoEntry();clearInfinityEntry(false);clearPantherEntry(false);}
   syncShikiPresentation();
   syncLibraPresentation();
   if(G?.winner)doomReview();
@@ -941,14 +959,16 @@ function render() {
   document.getElementById("players").innerHTML = G.players
     .map(
       (p, i) =>
-        `<div class="player ${i === G.current && !G.winner ? "active" : ""}"><h3>${p.titleName ? `<div style="font-size:12px;color:#ffe08a;margin-bottom:4px">『${escapeHtml(p.titleName)}』</div>` : ""}${escapeHtml(p.name)}${i === G.current && !G.winner ? " ◀" : ""}</h3><div class="stats">${G.turnOrder ? `<span class="turn-order-rank">${G.turnOrder.indexOf(i)+1}番目</span>` : ""}<span>手札 <b>${p.hand.length}</b></span><span>山札 <b>${p.deck.length}</b></span><span>残りフォロワー <b>${p.hand.filter((c) => c.kind === "follower").length + p.deck.filter((c) => c.kind === "follower").length}</b></span><button class="grave-count" type="button" onclick="openGraveyard(${i})" aria-label="${escapeHtml(p.name)}の墓地を確認">墓地 <b>${p.grave.length}</b> <span aria-hidden="true">↗</span></button><span>コスト <b>${p.cost}/${p.masterCost?4:3}</b>${costLightsHtml(p.cost,p.masterCost?4:3)}</span></div></div>`,
+        `<div class="player ${i === G.current && !G.winner ? "active" : ""}"><h3>${p.titleName ? `<div style="font-size:12px;color:#ffe08a;margin-bottom:4px">『${escapeHtml(p.titleName)}』</div>` : ""}${escapeHtml(p.name)}${infinityGemsHtml(p,i)}${i === G.current && !G.winner ? " ◀" : ""}</h3><div class="stats">${G.turnOrder ? `<span class="turn-order-rank">${G.turnOrder.indexOf(i)+1}番目</span>` : ""}<span>手札 <b>${p.hand.length}</b></span><span>山札 <b>${p.deck.length}</b></span><span>残りフォロワー <b>${p.hand.filter((c) => c.kind === "follower").length + p.deck.filter((c) => c.kind === "follower").length}</b></span><button class="grave-count" type="button" onclick="openGraveyard(${i})" aria-label="${escapeHtml(p.name)}の墓地を確認">墓地 <b>${p.grave.length}</b> <span aria-hidden="true">↗</span></button><span>コスト <b>${p.cost}/${p.masterCost?4:3}</b>${costLightsHtml(p.cost,p.masterCost?4:3)}</span></div></div>`,
     )
     .join("");
   document.getElementById("turnTag").textContent = G.winner
     ? G.players[G.winner.index].name + "の勝利"
     : G.players[G.current].name + "の番";
+  const orderTag=document.getElementById('strengthOrderTag');
+  if(orderTag)orderTag.textContent=G.conflict?'BPの強さ':currentStrengthOrder().map(n=>n===8?'L':n).join('＜');
   document.getElementById("stateTag").textContent =
-    (G.revolution ? "革命状態" : G.conflict ? "抗争状態" : "通常状態") +
+    (G.conflict ? "抗争状態" : G.revolution ? "革命状態" : "通常状態") +
     (G.forbiddenNumber !== null ? "｜プレイ禁止：" + G.forbiddenNumber : "") +
     (G.forbiddenNumbers?.length
       ? "｜プレイ禁止：" + G.forbiddenNumbers.join("・")
@@ -1192,6 +1212,9 @@ function render() {
   window.renderLocalTurnNotice?.();
   renderBattleLayout();
   renderSpellAnnouncement();
+  syncMagnetoEntry();
+  syncInfinityEntry();
+  syncPantherEntry();
   notifyGameChanged();
 }
 let selectedMadokaId = null;
@@ -2020,7 +2043,7 @@ function playCard() {
     (locked || G?.initialLeadPending || window.DAISHUGO_ONLINE_ADAPTER?.busy)
   )
     return;
-  if (!G || G.winner || G.pendingExcelChoice || G.pendingSpellAnnouncement) return;
+  if (!G || G.winner || G.pendingExcelChoice || G.pendingSpellAnnouncement || G.pendingMagnetoEntry || G.pendingInfinityEntry || G.pendingPantherEntry) return;
   if (sunrakuState) {
     document.getElementById("notice").textContent =
       "サンラクの効果処理中です。選択を完了してください。";
@@ -2184,6 +2207,7 @@ function applyCharacterBgmMobileVolume(audio,base=0.7){
 }
 function applyGameBgmVolume(audio, id) {
   stabilizeBgmPlayback(audio);
+  // V15: base tracks are already attenuated by ~6 dB at the asset level (including iOS native streaming).
   const gain=0.2*mobileBgmMultiplier*(onlineMode?Math.pow(10,(id==="gameBgm2"?5.63:4.60)/20):1);
   audio.volume=gain;
   window.DAISHUGO_AUDIO?.setGain(audio,gain);
@@ -2202,7 +2226,7 @@ function stopGameBgms() {
   activeGameBgm = 0;
 }
 function playGameBgm(which) {
-  if(entryBgmPause)return;
+  if(entryBgmPause||deckBuilderIsOpen())return;
   if(G?.shikiResolution || G?.pendingShikiEntry || (G?.pendingExcelChoice?.stage.startsWith('libra') && G.pendingExcelChoice.stage!=='libraSearch'))return;
   if(zomaBgmSession)return;
   if (!gameBgmEnabled) {
@@ -2233,6 +2257,7 @@ function playGameBgm(which) {
   if (result && typeof result.catch === "function") result.catch(() => {});
 }
 function syncGameBgmToDecks() {
+  if(deckBuilderIsOpen())return;
   if(entryBgmPause && G && !G.winner)return;
   if(G?.winner){stopGameBgms();return;}
   if(zomaBgmSession){ if(!G || G.winner)cancelZomaBgm(); else return; }
@@ -2285,7 +2310,9 @@ const EXODIA_PARTS=['封印されし者の右腕','封印されし者の左腕',
 function canWinWithExodia(p){
   return !p.grave.some(c=>['7','L'].includes(currentNumberLabel(c))) && EXODIA_PARTS.every(name=>p.grave.some(c=>c.name===name));
 }
+function isDestructionImmune(card){return card?.name==='サノス';}
 function destroyHandCard(p, card, sourceName, sourceNumber) {
+  if(isDestructionImmune(card)){log('サノス：カードの効果による破壊を無効にしました。');return false;}
   if (!card || !p.hand.some(x=>x.id===card.id)) return false;
   if (preventEndoDestruction(p, sourceName)) return false;
   collectEffectResults(true);
@@ -2743,7 +2770,7 @@ function confirmFatherSelection() {
         (card) =>
           card && card.kind === "follower" && currentNumberLabel(card) === number,
       );
-  chosen.forEach((card) => destroyHandCard(p, card, "お父様", "L"));
+  const destroyed=chosen.filter(card=>destroyHandCard(p,card,"お父様","L")).length;
   G.pendingFather = false;
   G.fatherOwner = null;
   G.fatherNumber = null;
@@ -2754,7 +2781,7 @@ function confirmFatherSelection() {
     "お父様のファンファーレ：数字" +
       number +
       "を宣言し、該当するフォロワー" +
-      chosen.length +
+      destroyed +
       "枚を破壊しました。",
   );
   locked = false;
@@ -2768,10 +2795,63 @@ function resolveFanfare(pi,c) {
   effectResolutionDepth++;
   try{return resolveFanfareCore(pi,c);}finally{effectResolutionDepth--;finishFollowerEffect();}
 }
+// 共通ルール：通常・革命・抗争のどれか1つだけを有効にする。
+// 同じ状態を指定すると通常へ、異なる状態を指定すると指定した状態へ。
+// 一時的な効果の発動前の状態を保存する。後から永続的な状態変更が発動したら復元予約を解除する。
+function currentFieldState(){
+  return G.conflict?'conflict':G.revolution?'revolution':'normal';
+}
+function fieldStateLabel(state){
+  return {normal:'通常状態',revolution:'革命状態',conflict:'抗争状態'}[state];
+}
+function nextFieldState(current,target){
+  return target==='normal'||current===target?'normal':target;
+}
+function setFieldState(state){
+  if(!['normal','revolution','conflict'].includes(state))throw new Error('Invalid field state: '+state);
+  G.revolution=state==='revolution';
+  G.conflict=state==='conflict';
+  return state;
+}
+function temporaryFieldRestoreState(){
+  // 既存のネットワーク同期フィールドを維持（false と null を区別）。
+  if(G.sherryRestoreRevolution==null)return null;
+  return G.sherryRestoreConflict?'conflict':G.sherryRestoreRevolution?'revolution':'normal';
+}
+function clearTemporaryFieldRestore(){
+  G.sherryRestoreRevolution=null;
+  G.sherryRestoreConflict=null;
+}
+function transitionFieldState(target,{temporary=false}={}){
+  const before=currentFieldState();
+  const restore=temporaryFieldRestoreState();
+  const after=nextFieldState(before,target);
+  if(temporary){
+    if(restore===null){
+      G.sherryRestoreRevolution=before==='revolution';
+      G.sherryRestoreConflict=before==='conflict';
+    }
+  }else if(restore!==null){
+    // 現在表示されている状態を基準に切り替え、最新の永続効果を次の場にも残す。
+    clearTemporaryFieldRestore();
+    log('永続的な状態変更が発動したため、一時的な状態変更は終了しました。');
+  }
+  return setFieldState(after);
+}
+function restoreTemporaryFieldState(){
+  const restore=temporaryFieldRestoreState();
+  if(restore===null)return false;
+  setFieldState(restore);
+  clearTemporaryFieldRestore();
+  log('一時的な状態変更の効果終了：場が流れたため、発動前の'+fieldStateLabel(restore)+'に戻しました。');
+  return true;
+}
+function realityStoneOptionLabel(target){
+  return fieldStateLabel(target);
+}
 function applySherryState(){
-  if(G.sherryRestoreRevolution==null){G.sherryRestoreRevolution=!!G.revolution;G.sherryRestoreConflict=!!G.conflict;}
-  G.revolution=G.conflict?true:!G.revolution;G.conflict=false;
-  log('シェリー＆ブラゴ：場が流れるまで'+(G.revolution?'革命':'通常')+'状態。場が流れたら発動前の状態に戻します。');
+  const state=transitionFieldState('revolution',{temporary:true});
+  log('シェリー＆ブラゴ：場が流れるまで'+fieldStateLabel(state)+'。場が流れたら発動前の'+fieldStateLabel(temporaryFieldRestoreState())+ 'に戻します（後から永続的な状態変更が発動しない場合）。');
 }
 function resolveFanfareCore(pi, c) {
   const p = G.players[pi];
@@ -2785,13 +2865,7 @@ function resolveFanfareCore(pi, c) {
     .trim();
   if (/^シェリー[＆&]ブラ[コゴ]$/.test(String(c.name || ""))) { applySherryState(); return; }
   if (c.name === "うちはマダラ") {
-    const wasRevolution = !!G.revolution;
-    G.revolution = G.conflict ? true : !wasRevolution;
-    G.conflict = false;
-    if(G.sherryRestoreRevolution!=null){
-      G.sherryRestoreRevolution=G.sherryRestoreConflict || !G.sherryRestoreRevolution;
-      G.sherryRestoreConflict=false;
-    }
+    transitionFieldState('revolution');
     log(
       "うちはマダラのファンファーレ：" +
         (G.revolution
@@ -2814,12 +2888,12 @@ function resolveFanfareCore(pi, c) {
       const targets = plan?.targets ?? p.hand.filter(
         (card) => card.kind === "follower" && currentNumberLabel(card) === n,
       );
-      targets.forEach((card) => destroyHandCard(p, card, "お父様", "L"));
+      const destroyed=targets.filter(card=>destroyHandCard(p,card,"お父様","L")).length;
       log(
         "お父様のファンファーレ：COMは数字" +
           n +
           "を宣言し、該当するフォロワー" +
-          targets.length +
+          destroyed +
           "枚を破壊しました。",
       );
     }
@@ -2898,10 +2972,7 @@ function resolveFanfareCore(pi, c) {
   if (c.name === "チャク") {
     const changed = !!(G.revolution || G.conflict);
     if (changed) {
-      G.revolution = false;
-      G.conflict = false;
-      G.sherryRestoreRevolution = null;
-      G.sherryRestoreConflict = null;
+      transitionFieldState('normal');
       const drawn = drawCards(p, 2);
       log("チャク：場を通常状態に戻し、山札からカードを" + drawn + "枚引きました。");
     } else log("チャク：場が通常状態のため、カードを引きません。");
@@ -3609,10 +3680,11 @@ function playAllMightEffectSound() {
   }
 }
 function doPlay(pi, idx, spellId = null, effectPlay = false) {
-  if(G.pendingSpellAnnouncement)return false;
+  if(G.pendingSpellAnnouncement||G.pendingMagnetoEntry||G.pendingInfinityEntry||G.pendingPantherEntry)return false;
   const announcingPlayer=G.players[pi], announcingCard=announcingPlayer?.hand[idx];
   const announcingSpell=announcingPlayer?.hand.find(x=>x.id===spellId);
   if(!announcingCard)return false;
+  if(Number.isInteger(G.spaceStoneRound)&&G.spaceStoneRound===G.turn&&announcingPlayer.followersPlayedRound===G.turn)return false;
   if(announcingSpell && !hasSpellAnnouncementPermit(pi,announcingCard,announcingSpell)) {
     const candidate=announcingSpell.name==='ビッグライト'?{...announcingCard,bigLightBoost:true}:announcingCard;
     if(!effectPlay && (!canPlay(candidate,announcingPlayer,announcingSpell) || effectiveCost(announcingCard,announcingPlayer)+(announcingSpell.cost||0)>availableCost(announcingPlayer,announcingSpell)))return false;
@@ -3622,6 +3694,15 @@ function doPlay(pi, idx, spellId = null, effectPlay = false) {
   let p = G.players[pi],
     c = p.hand[idx];
   if (!effectPlay && !canPlay(c, p, p.hand.find(x=>x.id===spellId))) return false;
+  if(c.name==='マグニートー' && G.field.length && !c.magnetoPrepared){
+    const moveSpell=p.hand.find(x=>x.id===spellId);
+    if(!effectPlay&&effectiveCost(c,p)+(moveSpell?.cost||0)>availableCost(p,moveSpell))return false;
+    const choices=magnetoChoices(c,p,p.hand.find(x=>x.id===spellId));
+    if(choices.ids.length){
+      beginExcelChoice({actor:pi,owner:pi,source:c.name,stage:'magnetoMove',ids:choices.ids,min:choices.canSkip?0:1,max:1,followerId:c.id,spellId,effectPlay});
+      return true;
+    }
+  }
   const buttercupFreeCostAtPlay =
     c.name === "バターカップ" && effectiveCost(c, p) === 0;
   if (c.name === "バターカップ")
@@ -3791,6 +3872,13 @@ function doPlay(pi, idx, spellId = null, effectPlay = false) {
     G.qurioBonus=(G.qurioBonus||0)+2; G.qurioUsed=true;
     log('キュリア：場が流れるまで全員の手札・場の龍種族は数字+2。メルゼナは優先的に7になります。');
   }
+  if(spell?.name==='20世紀博'){
+    G.expoUntilRound=G.turn+1;
+    log('20世紀博：次の場が流れた後の番が終わるまで、全員の数字4〜7のフォロワーは数字1になります（Lを除く）。');
+  }
+  delete c.magnetoPrepared;
+  p.followersPlayedRound=G.turn;
+  if(c.name==='サノス'&&p.powerStoneRound===G.turn)c.powerStoneFieldRound=G.turn;
   const belowEntry=G.field.at(-1);
   const playedEntry={player:pi,card:c};
   if(c.name==='仮面ライダーダブル')playedEntry.numberChangeAtEntry=G.numberChangeSequence||0;
@@ -3822,6 +3910,71 @@ function doPlay(pi, idx, spellId = null, effectPlay = false) {
     });
     collectEffectResults(true);G.effectResultContext=null;
   }
+  if (
+    pi >= 0 &&
+    G.titleMatchProgress &&
+    c.name === "スルト" &&
+    Number(fieldNumber(c)) >= 4
+  )
+    addTitleProgress(pi, "surt_4plus");
+  if (spell) {
+    p.grave.push(spell);
+
+    if(infinityStoneNames.includes(spell.name)){log(p.name+"はスペル「"+spell.name+"」を使用しました。");}
+    else if (
+      spell.name === "油屋" ||
+      spell.name === "キュリア" ||
+      spell.name === "ハッスルねじ" ||
+      spell.name === "アルセウスフォン" ||
+      spell.name === "サラマンダーブレス" ||
+      spell.name === "スーパーキノコ" ||
+      spell.name === "鬼人薬" ||
+      spell.name === "ヴィブラニウム" ||
+      spell.name === "ビッグライト" || spell.name === "見張りのワード" || spell.name === "20世紀博"
+    ) {
+      log(
+        p.name +
+          "はスペル「" +
+          spell.name +
+          "」をフォロワーと同時使用し、効果を解決しました。",
+      );
+    } else {
+      log(
+        p.name +
+          "はスペル「" +
+          spell.name +
+          "」をフォロワーと同時使用（効果未実装）。",
+      );
+    }
+  }
+  G.passes = 0;
+  log(
+    p.name +
+      "が「" +
+      c.name +
+      "」（数字 " +
+      c.number +
+      " / BP " +
+      c.bp +
+      " / コスト" +
+      c.cost +
+      "）を出しました。",
+  );
+  if(p.strangeCharges && c.number!=='L' && Number(DATA.catalog.find(x=>x.name===c.name)?.cost??c.cost)<=2){
+    const charges=p.strangeCharges;delete p.strangeCharges;
+    if(String(c.effect).includes('ファンファーレ：'))(G.strangeRepeatQueue ||= []).push({owner:pi,card:{...c},remaining:charges,below:allMightBelow?{...allMightBelow}:null});
+  }
+  if(spell&&infinityStoneNames.includes(spell.name)){
+    queueStoneEntry(pi,spell,c,{allMightBelow,allMightFlowTrigger,buttercupFreeCostAtPlay});return true;
+  }
+  return continueFollowerPlay(pi,c,{allMightBelow,allMightFlowTrigger,buttercupFreeCostAtPlay});
+}
+function continueFollowerPlay(pi,c,{allMightBelow,allMightFlowTrigger,buttercupFreeCostAtPlay,pantherShown}={}){
+  const p=G.players[pi];
+  if(c.name==='ブラックパンサー'&&!pantherShown){
+    queuePantherEntry(pi,c,{allMightBelow,allMightFlowTrigger,buttercupFreeCostAtPlay});return true;
+  }
+  beginFollowerEffect(pi,c);
   if (
     c.name === "球磨川禊" &&
     allMightBelow &&
@@ -3869,55 +4022,7 @@ function doPlay(pi, idx, spellId = null, effectPlay = false) {
     }, 2000);
     return true;
   }
-  if (
-    pi >= 0 &&
-    G.titleMatchProgress &&
-    c.name === "スルト" &&
-    Number(fieldNumber(c)) >= 4
-  )
-    addTitleProgress(pi, "surt_4plus");
-  if (spell) {
-    p.grave.push(spell);
-    if (
-      spell.name === "油屋" ||
-      spell.name === "キュリア" ||
-      spell.name === "ハッスルねじ" ||
-      spell.name === "アルセウスフォン" ||
-      spell.name === "サラマンダーブレス" ||
-      spell.name === "スーパーキノコ" ||
-      spell.name === "鬼人薬" ||
-      spell.name === "ヴィブラニウム" ||
-      spell.name === "ビッグライト" || spell.name === "見張りのワード"
-    ) {
-      log(
-        p.name +
-          "はスペル「" +
-          spell.name +
-          "」をフォロワーと同時使用し、効果を解決しました。",
-      );
-    } else {
-      log(
-        p.name +
-          "はスペル「" +
-          spell.name +
-          "」をフォロワーと同時使用（効果未実装）。",
-      );
-    }
-  }
-  G.passes = 0;
-  log(
-    p.name +
-      "が「" +
-      c.name +
-      "」（数字 " +
-      c.number +
-      " / BP " +
-      c.bp +
-      " / コスト" +
-      c.cost +
-      "）を出しました。",
-  );
-  beginFollowerEffect(pi,c);
+
   const intrinsicActive = (c.name==='スルト'&&p.hand.length>=5)
     || (c.name==='ソラ'&&G.field.some(x=>x.card.id!==c.id&&x.card.tribe==='英種族'))
     || (c.name==='メルゼナ'&&G.qurioUsed)
@@ -4452,6 +4557,7 @@ function pass() {
   } else afterAction(activeHumanSeat());
 }
 function doPass(pi) {
+  if(G.pendingMagnetoEntry||G.pendingInfinityEntry||G.pendingPantherEntry)return false;
   let p = G.players[pi];
   if(p.human && G.field.length && G.players.some(x=>x.doomAI) && doomPower(G.field.at(-1).card)>=6){const stats=doomStats(p);stats.highPass=(stats.highPass||0)+1;}
   p.passed = true;
@@ -4474,6 +4580,11 @@ function flow(flowPlayer) {
   const homura=top && top.player===flowPlayer && top.card.name==='暁美ほむら' && !top.card.homuraFlowDecided && !top.card.avaReturn ? top : null;
   if(homura){beginExcelChoice({owner:homura.player,source:'暁美ほむら',stage:'homuraReturn',ids:[homura.card.id],min:0,max:1,flowPlayer});return;}
 
+  if(G.field.length===1&&top?.card.name==='後藤ひとり'&&!top.card.bocchiFlowResolved){
+    const p=G.players[top.player],count=Math.min(3,p.hand.length);
+    top.card.bocchiFlowResolved=true;
+    if(count){beginExcelChoice({actor:top.player,owner:top.player,source:top.card.name,stage:'bocchiFlowDestroy',ids:p.hand.map(x=>x.id),min:count,max:count,flowPlayer,fieldCardId:top.card.id});return;}
+  }
   if(top?.card.name==="雪ミク"&&top.player===flowPlayer)addTitleProgress(flowPlayer,"snow_miku_flow");
   collectEffectResults();
   G.effectResultContext=null;
@@ -4491,6 +4602,8 @@ function flow(flowPlayer) {
     }
   }
   G.qurioBonus=0; G.qurioUsed=false;
+  if(G.scarletSwaps?.length){for(const swap of G.scarletSwaps)if(--swap.remaining===0)log('スカーレットウィッチ：数字'+swap.a+'と'+swap.b+'の強さ入れ替え効果が終了しました。');G.scarletSwaps=G.scarletSwaps.filter(x=>x.remaining>0);}
+  delete G.spaceStoneRound;
   log("全員がパス。場が流れました。");
   if (
     G.titleMatchProgress &&
@@ -4500,15 +4613,7 @@ function flow(flowPlayer) {
     G.field[0].card.name === "仮面ライダーダブル"
   )
     addTitleProgress(G.field[0].player, "extreme_double_flow");
-  if (G.sherryRestoreRevolution != null) {
-    G.revolution = G.sherryRestoreRevolution;
-    G.conflict = !!G.sherryRestoreConflict;
-    G.sherryRestoreConflict=null;
-    G.sherryRestoreRevolution = null;
-    log(
-      "シェリー＆ブラコの効果終了：場が流れたため、一時的な状態変更を終了しました。",
-    );
-  }
+  restoreTemporaryFieldState();
   const activateGabriel = G.gabrielPendingOwner !== null;
   const endGabriel = G.gabrielBuffOwner !== null;
   const activateNewWord = G.newWordPendingOwner !== null;
@@ -4518,10 +4623,11 @@ function flow(flowPlayer) {
   G.field.forEach((x) => {
     resetSunrakuEffect(x.card);
     const returnToHand=x.card.avaReturn||x.card.homuraReturn;
-    delete x.card.avaReturn;delete x.card.avaBlessedByAva;delete x.card.homuraReturn;delete x.card.homuraFlowDecided;
+    delete x.card.avaReturn;delete x.card.avaBlessedByAva;delete x.card.homuraReturn;delete x.card.homuraFlowDecided;delete x.card.bocchiFlowResolved;
     G.players[x.player][returnToHand?'hand':'grave'].push(x.card);
   });
   G.field = [];
+  resolveBannerFlow();
   if (activateGabriel) {
     G.gabrielBuffOwner = G.gabrielPendingOwner;
     G.gabrielPendingOwner = null;
@@ -4582,6 +4688,7 @@ function flow(flowPlayer) {
   for(let i=0;i<G.players.length&&G.players[G.current].passed;i++)G.current=nextTurnSeat(G.current);
   G.lead = G.current;
   G.turn++;
+  if(Number.isInteger(G.expoUntilRound)&&G.turn>G.expoUntilRound){delete G.expoUntilRound;log('20世紀博：数字変更効果が終了しました。');}
   if(G.players.every(p=>p.passed)){log("全員が強制パスのため、もう一度場を流します。");flow(flowPlayer);return;}
   // A flow already assigned the first seat of the new round. The result
   // overlay must resume that seat rather than end its first action.
@@ -4598,6 +4705,7 @@ function checkWinner() {
   finishFollowerEffect();
   G.players.forEach(p=>{if([...p.hand,...p.deck].some(c=>c.kind==="follower"))p.victoryBlockedByL=false;});
   if(startResultPresentation(G.current))return;
+  if(resumeStrangeRepeat())return;
   if(Number.isInteger(G.exodiaVictoryOwner)){
     const owner=G.exodiaVictoryOwner;delete G.exodiaVictoryOwner;
     if(canWinWithExodia(G.players[owner])){
@@ -4928,7 +5036,11 @@ function cpuLoop() {
       continue;
     }
     const move=p.doomAI?doomMove(pi):null;
-    let opts = p.doomAI?(move?[move]:[]):p.hand.map((c, i) => ({ c, i })).filter((x) => canPlay(x.c, p));
+    let opts = p.doomAI?(move?[move]:[]):p.hand.map((c,i)=>{
+      if(canPlay(c,p))return {c,i};
+      const spell=p.hand.find(s=>s.name==='20世紀博'&&c.kind==='follower'&&effectiveCost(c,p)+s.cost<=availableCost(p,s)&&canPlay(c,p,s));
+      return spell?{c,i,spell}:null;
+    }).filter(Boolean);
     if (opts.length) {
       if (cpuDifficulty === "weak") {
         opts.sort((a, b) => effectiveCost(a.c, p) - effectiveCost(b.c, p));
@@ -4940,8 +5052,8 @@ function cpuLoop() {
         );
       }
       const pick = opts[0];
-      if(p.doomAI)playDoomMove(pi,pick);else doPlay(pi, pick.i,chooseCpuOb5Spell(p.hand[pick.i],p)?.id);
-      if(G.pendingNeku || G.addedQueue?.length){afterAction(pi);return;}
+      if(p.doomAI)playDoomMove(pi,pick);else doPlay(pi, pick.i,pick.spell?.id||chooseCpuOb5Spell(p.hand[pick.i],p)?.id);
+      if(G.pendingNeku || G.addedQueue?.length || G.strangeRepeatQueue?.length){afterAction(pi);return;}
       if (G.winner || locked || hasPendingEffect()) break;
       if(Number.isInteger(G.flowResumeSeat)){G.current=G.flowResumeSeat;delete G.flowResumeSeat;}else G.current = nextTurnSeat(pi);
       render();
@@ -5852,6 +5964,39 @@ function loadDeckSlotIntoEditor() {
     true,
   );
 }
+// V15: the deck editor owns one independent looping menu-category track.
+let deckBuilderMusic=null,deckMusicHold=null;
+function deckBuilderIsOpen(){
+  const overlay=document.getElementById('deckOverlay');
+  return !!overlay&&!overlay.hidden&&overlay.style.display!=='none'&&overlay.classList.contains('open');
+}
+function stopDeckBuilderBgm(reset=true,resume=true){
+  if(deckBuilderMusic){
+    deckBuilderMusic.pause();
+    if(reset)try{deckBuilderMusic.currentTime=0;}catch{}
+  }
+  if(reset&&deckMusicHold){const release=deckMusicHold;deckMusicHold=null;release(resume);}
+}
+function syncDeckBuilderBgm(){
+  if(!deckBuilderIsOpen()){stopDeckBuilderBgm();return;}
+  if(!deckBuilderMusic){
+    const audio=new Audio('./effects4/deck-hand-in-hand.mp3');
+    audio.preload='auto';audio.loop=true;audio.dataset.channel='menu';
+    audio.volume=.45;window.DAISHUGO_AUDIO?.setGain(audio,.45);
+    stabilizeBgmPlayback(audio);
+    deckBuilderMusic=audio;
+  }
+  if(document.hidden || (window.DAISHUGO_AUDIO?.level?.('menu')??1)<=0){
+    stopDeckBuilderBgm(false);return;
+  }
+  if(!deckBuilderMusic.paused || window.DAISHUGO_AUDIO?.isPending(deckBuilderMusic))return;
+  try{deckBuilderMusic.play()?.catch(()=>{});}catch{}
+}
+window.syncDeckBuilderBgm=syncDeckBuilderBgm;
+document.addEventListener('visibilitychange',syncDeckBuilderBgm);
+window.addEventListener('pageshow',syncDeckBuilderBgm);
+window.addEventListener('pagehide',()=>stopDeckBuilderBgm(false));
+document.addEventListener('pointerup',syncDeckBuilderBgm);
 function openDeckBuilder() {
   if (
     onlineMode &&
@@ -5887,64 +6032,16 @@ function openDeckBuilder() {
   overlay.style.display = "flex";
   overlay.classList.add("open");
   overlay.setAttribute("aria-hidden", "false");
+  // A deck opened from a menu uses only the deck track; a match track resumes if needed.
+  if(G && !G.winner && gameStarted && !entryBgmPause && !deckMusicHold)deckMusicHold=window.pauseBattleMusicForEntry?.();
+  window.syncLobbyMusic?.();
+  syncDeckBuilderBgm();
 }
 function renderDeckBuilder(names) {
-  const groups = document.getElementById("deckGroups");
-  const order = ["1", "2", "3", "4", "5", "6", "7", "L", "S"];
-  groups.innerHTML = order
-    .map((n) => {
-      const cards = DATA.catalog
-        .filter(
-          (c) =>
-            ONLINE_IMPLEMENTED_NAMES.has(c.name) &&
-            (!window.DAISHUGO_SHOP || window.DAISHUGO_SHOP.isUnlocked(c.name)) &&
-            (n === "S"
-              ? c.kind === "spell"
-              : c.kind === "follower" && String(c.number) === n),
-        )
-        .sort((a, b) => a.name.localeCompare(b.name, "ja"));
-      const title = n === "S" ? "スペル" : n === "L" ? "Lカード" : "数字" + n;
-      return `<section class="deck-group" data-group="${n}"><h3>${title} <span class="muted" id="deckGroupCount${n}"></span></h3>${cards.map((c) => `<div class="deck-option"><input type="checkbox" data-deck-number="${n}" data-deck-name="${escapeHtml(c.name)}" ${names[n].includes(c.name) ? "checked" : ""}><span><button type="button" class="deck-card-name" data-preview-card="${escapeHtml(c.name)}">${escapeHtml(c.name)}</button><small>${n === "S" ? "スペル" : `BP ${c.bp}｜コスト ${c.cost}`}｜${escapeHtml(c.tribe || "")}</small></span></div>`).join("")}</section>`;
-    })
-    .join("");
-  groups.querySelectorAll("[data-preview-card]").forEach((btn) => {
-    btn.setAttribute("aria-haspopup", "dialog");
-    btn.addEventListener("click", (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      const name = btn.getAttribute("data-preview-card");
-      if (name) openCardZoomByCatalogName(name);
-    });
-  });
-  groups.querySelectorAll("input[type=checkbox]").forEach((el) =>
-    el.addEventListener("change", () => {
-      const n = el.dataset.deckNumber;
-      const max = { 1: 4, 2: 4, 3: 4, 4: 4, 5: 4, 6: 4, 7: 4, L: 2, S: 5 }[n];
-      const checked = [
-        ...groups.querySelectorAll(`input[data-deck-number="${n}"]:checked`),
-      ];
-      if (checked.length > max) {
-        el.checked = false;
-        setDeckStatus(
-          `${n === "S" ? "スペル" : n === "L" ? "L" : "数字" + n}は最大${max}枚です。`,
-          false,
-        );
-        return;
-      }
-      refreshDeckStatus();
-    }),
-  );
-  refreshDeckStatus();
+  window.DAISHUGO_DECK_LAB.load(names);
 }
 function collectDeckNames() {
-  const out = {};
-  for (const n of ["1", "2", "3", "4", "5", "6", "7", "L", "S"])
-    out[n] = [
-      ...document.querySelectorAll(
-        `#deckGroups input[data-deck-number="${n}"]:checked`,
-      ),
-    ].map((el) => el.dataset.deckName);
-  return out;
+  return window.DAISHUGO_DECK_LAB.collect();
 }
 function setDeckStatus(msg, ok) {
   const el = document.getElementById("deckStatus");
@@ -6037,6 +6134,8 @@ function closeDeckBuilder() {
   el.classList.remove("open");
   el.style.display = "none";
   el.setAttribute("aria-hidden", "true");
+  stopDeckBuilderBgm();
+  window.syncLobbyMusic?.();
   if (!gameStarted) {
     const menu = document.getElementById("mainMenu");
     menu.hidden = false;
@@ -6109,8 +6208,10 @@ function showFieldStatus() {
   for(const grant of G.gasEffects || []) {
     if(grant.remaining>0)effects.push('ガス人間（'+G.players[grant.owner].name+'）：残り'+grant.remaining+'ターン。場が流れるたび、流した人の山札の一番上を破壊');
   }
-  if (G.revolution) effects.push("革命：数字の強さが逆転（1が最強）");
+  if (G.revolution) effects.push("革命：数字1〜7の強さが逆転（Lは最上位）");
   if (G.conflict) effects.push("抗争：数字を使わずBPのみで比較");
+  const restoreState=temporaryFieldRestoreState();
+  if(restoreState!==null)effects.push('一時的な状態変更：場が流れたら'+fieldStateLabel(restoreState)+'に戻る（後から永続的な状態変更が発動しない場合）');
   if (G.forbiddenNumber !== null)
     effects.push("プレイ禁止：数字" + G.forbiddenNumber + "のカードを出せない");
   if (G.makimaActive)
@@ -6128,6 +6229,9 @@ function showFieldStatus() {
         "の対象カードの数字が上昇",
     );
   if (G.pendingGodzilla) effects.push("ゴジラ：効果処理待ち");
+  for(const swap of G.scarletSwaps||[])effects.push('スカーレットウィッチ：数字'+swap.a+'と'+swap.b+'の強さを入れ替え（残り'+swap.remaining+'回）');
+  if(expoActive())effects.push('20世紀博：数字4〜7→1（場流しあと'+(G.expoUntilRound-G.turn+1)+'回）');
+  if(G.spaceStoneRound===G.turn)effects.push('スペースストーン：各プレイヤーの出札は1枚まで');
   if (G.pendingHulk) effects.push("ハルク：効果処理待ち");
   if (G.pendingAruru) effects.push("アルル：効果処理待ち");
   if (G.pendingNeku) effects.push("ネク：効果処理待ち");
@@ -6144,6 +6248,7 @@ function showFieldStatus() {
       effects.map((x) => "<li>" + esc(x) + "</li>").join("") +
       "</ul>"
     : '<p style="margin:0;color:#aab8ca">現在、全体に適用中として記録されている特殊状態・効果はありません。</p>';
+  html += '<p style="margin:10px 0 0;color:#aab8ca;font-size:12px">共通ルール：革命→革命、抗争→抗争は通常に戻ります。異なる状態への変化はその状態になります。一時的な状態変更は場が流れたら発動前に戻ります。ただし後から永続的な状態変更が発動した場合は一時効果が終了し、最新の永続効果が継続します。</p>';
   html += "</section>";
   html +=
     '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px">';
@@ -6154,6 +6259,8 @@ function showFieldStatus() {
     own.push(p.activated ? "アクティベイト使用済み" : "アクティベイト未使用");
     if(p.sailorMoonGranted)own.push("セーラームーン：自分の霊種族による手札・山札の破壊1枚につき1ドロー（重複なし）");
     if (G.gabrielBuffOwner === i) own.push("ガブリエルの数字上昇効果の対象");
+    if(p.strangeCharges)own.push('ドクターストレンジ：次の対象のファンファーレ再発動待機');
+    if(p.powerStoneRound===G.turn)own.push('パワーストーン：手札のサノスを強化中');
     if (G.newWordBuffOwner === i) own.push("ニューワードの数字上昇効果の対象");
     if (G.makimaActive) own.push("マキマの種族別数字変動が適用");
     const grantCards = p.grave.filter((c) =>
@@ -6221,6 +6328,10 @@ document.getElementById("fieldStatusOverlay").addEventListener("click", (e) => {
   if (e.target.id === "fieldStatusOverlay") closeFieldStatus();
 });
 document.getElementById("returnMenuBtn").addEventListener("click", () => {
+  clearMagnetoEntry();
+  clearInfinityEntry(false);
+  clearPantherEntry(false);
+  stopDeckBuilderBgm(true,false);
   clearShikiScene();
   resetMatchOutcome();
   window.stopLightEntry?.();
@@ -6391,13 +6502,13 @@ function wardTargets(player) {
   return G.players.map((_,i)=>String(i)).filter(id=>G.players[id]!==player && G.players[id].deck.length);
 }
 function destroyGasTop(player,owner,granted=false) {
-  if (!player.deck.length || preventEndoDestruction(player,'ガス人間',owner)) return;
+  if (!player.deck.length || isDestructionImmune(player.deck.at(-1)) || preventEndoDestruction(player,'ガス人間',owner)) return;
   const card = player.deck.pop();
   resetSunrakuEffect(card);
   player.grave.push(card);if(granted&&G.players.indexOf(player)===owner)addTitleProgress(owner,'gas_self_destroy');queueDestroyedTrigger(player,card,'ガス人間','1');
   log('ガス人間：'+player.name+'の山札から「'+card.name+'」を破壊しました。');
 }
-const targetStages = ['rufusTarget','wardTarget','conanTarget','jokerTarget','libraTarget'];
+const targetStages = ['scarletNumbers','realityStone','rufusTarget','wardTarget','conanTarget','jokerTarget','libraTarget'];
 const cardChoiceHints = {
   zenmaiDestroy:'山札から破壊するカードを1枚選択。その後、山札を切って2枚引きます。',
   wardTarget:'山札が1枚以上ある相手を選択',
@@ -6436,11 +6547,11 @@ function beginExcelChoice(choice) {
     }
     const owner=G.players[choice.owner];
     let ids=choice.ids;
-    if(owner.doomAI && ['search','oilSearch','phone','cerebroReturn','cerebroSearch','captain','ava','takemichi','sazaeDestroy','tanjiroHand','zenmaiDestroy','addedDestroy','dragapultReturn','dragonDestroy','tanjiroDeck'].includes(choice.stage)){
+    if(owner.doomAI && ['search','oilSearch','phone','cerebroReturn','cerebroSearch','captain','ava','takemichi','sazaeDestroy','tanjiroHand','zenmaiDestroy','addedDestroy','dragapultReturn','dragonDestroy','tanjiroDeck','cinnamonPlay','bocchiFlowDestroy'].includes(choice.stage)){
       const score=id=>{
         const card=[...owner.deck,...owner.hand,...owner.grave].find(c=>c.id===id);
         if(!card)return 0;
-        if(['sazaeDestroy','tanjiroHand','zenmaiDestroy','addedDestroy','dragapultReturn','dragonDestroy','tanjiroDeck'].includes(choice.stage))return -discardScore(card,owner);
+        if(['sazaeDestroy','tanjiroHand','zenmaiDestroy','addedDestroy','dragapultReturn','dragonDestroy','tanjiroDeck','bocchiFlowDestroy'].includes(choice.stage))return -discardScore(card,owner);
         if(choice.stage==='captain' && card.name==='ゾロリ')return G.field[0]?.card.name==='キャプテン・アメリカ' && G.field[0]?.player===choice.owner && owner.deck.length>0?100:-100;
         if(choice.stage==='cerebroReturn')return Math.max(0,...owner.deck.filter(x=>x.kind==='follower' && String(x.number)===currentNumberLabel(card)).map(x=>doomPriority(x,owner)))-doomPriority(card,owner);
         if(choice.stage==='phone' && owner.strategy===spiritDeck)return doomPriority(card,owner);
@@ -6450,6 +6561,16 @@ function beginExcelChoice(choice) {
       ids=ids.slice().sort((a,b)=>score(b)-score(a));
       if(choice.min===0)ids=ids.filter(id=>score(id)>=0);
     }
+    if(choice.stage==='realityStone'){
+      const hand=owner.hand.filter(c=>c.kind==='follower');
+      const avg=hand.length?hand.reduce((n,c)=>n+fieldNumber(c),0)/hand.length:4;
+      ids=[avg<4?'revolution':'normal'];if(ids[0]===currentFieldState())ids=[];
+    }
+    if(choice.stage==='magnetoMove'){
+      ids=ids.slice().sort((a,b)=>{const x=G.field.find(e=>e.card.id===a),y=G.field.find(e=>e.card.id===b);return Number(effectiveCost(x.card,G.players[x.player])!==0)-Number(effectiveCost(y.card,G.players[y.player])!==0);});
+      if(choice.min===0&&ids.length && effectiveCost(G.field.find(e=>e.card.id===ids[0]).card,G.players[G.field.find(e=>e.card.id===ids[0]).player])!==0)ids=[];
+    }
+    if(choice.stage==='cinnamonPlay'&&ids.length===0)ids=choice.ids;
     G.pendingExcelChoice.selected = ids.slice(0, choice.max);
     if (isPublicConanStage(choice)) renderExcelChoice();
     else finishExcelChoice(true);
@@ -6500,10 +6621,10 @@ function renderExcelChoice() {
   const draft = q.stage === 'conanGuess' ? modal.querySelector('#excelChoiceCards input')?.value || '' : '';
   if (modal.choiceState !== q) { modal.choiceState = q; modal.privateSelection = []; }
   const selection = q.stage === 'conanSecret' ? modal.privateSelection : (q.stage==='conanTarget' && preview ? [preview.text] : q.selected);
-  const p = G.players[q.owner], cards = q.stage==='libraVote' ? [{id:'1',name:'① 使用者の数字+1／他全員のBP+2000'},{id:'2',name:'② 使用者のBP+4000／他全員の英種族の数字+1'}] : q.stage==='killer' ? [{id:'add',name:'手札に加える'},{id:'destroy',name:'破壊する'}] : q.stage==='homuraReturn' ? G.field.filter(x=>q.ids.includes(x.card.id)).map(x=>x.card) : q.stage==='wardView' ? G.players[q.target].hand : targetStages.includes(q.stage)
-    ? q.ids.map(id=>({id,name:G.players[Number(id)].name}))
+  const p = G.players[q.owner], cards = q.stage==='libraVote' ? [{id:'1',name:'① 使用者の数字+1／他全員のBP+2000'},{id:'2',name:'② 使用者のBP+4000／他全員の英種族の数字+1'}] : q.stage==='killer' ? [{id:'add',name:'手札に加える'},{id:'destroy',name:'破壊する'}] : ['homuraReturn','magnetoMove','mindStone'].includes(q.stage) ? G.field.filter(x=>q.ids.includes(x.card.id)).map(x=>x.card) : q.stage==='wardView' ? G.players[q.target].hand : targetStages.includes(q.stage)
+    ? q.ids.map(id=>({id,name:q.stage==='scarletNumbers'?id:q.stage==='realityStone'?realityStoneOptionLabel(id):G.players[Number(id)].name}))
     : q.stage==='rufusDestroy' ? q.revealed : [...p.hand,...p.deck,...p.grave].filter(c=>q.ids.includes(c.id));
-  const instructions=({addedDestroy:'手札から破壊するカードを'+q.min+'〜'+q.max+'枚選択',dragapultReturn:'山札に戻す手札を2枚選択',jokerTarget:'手札を奪う相手を1人選択（最小数字が同じ場合はランダム）',libraTarget:'効果を選んでもらう相手を1人選択',libraVote:'どちらかの永続効果を選んでください'})[q.stage] || cardChoiceHints[q.stage] || (spectator?escapeHtml(G.players[q.owner].name)+'が破壊するカードを選んでいます。':q.stage==='moonDestroy'?'自分の山札から破壊するカードを1枚選択。未選択で破壊せず終了':q.stage==='cerebroReturn'?'相手に公開して山札へ戻すフォロワーを1枚選択':q.stage==='captain'?'コスト1以下の英種族を2枚まで選択（数字の小さいカードが上になります）':q.stage==='homuraReturn'?'手札に戻すならカードを選択。戻さない場合は未選択で確定':q.stage==='ava'?'このカードの上に出すフォロワーを1枚選択':q.stage==='killer'?'山札の一番上：'+q.revealed[0].name+'。手札に加えるか破壊するか選択':q.stage==='sazaeDestroy'?'破壊するコスト3のフォロワーを1枚選択':q.stage==='rufusTarget'?'相手プレイヤーを1人選択':q.stage==='rufusDestroy'?'公開したカードから破壊する1枚を選択':q.stage==='dragonDestroy'?'破壊する龍種族フォロワーを1枚選択':q.stage==='destroy'?'破壊する魔種族フォロワーを0〜2枚選択':'手札に加えるフォロワーを'+q.min+'枚選択');
+  const instructions=({cinnamonPlay:'コストを払わず出す数字1のフォロワーを選択（未選択で確定すると出さない）',bocchiFlowDestroy:'後藤ひとり：手札から破壊するカードを'+q.min+'枚選択',ironMan:'BPを2倍にする英種族フォロワーを選択',frierenDestroy:'破壊する英種族フォロワーを1枚選択',magnetoMove:'場の一番上へ移動するコスト0のフォロワーを選択（未選択で確定すると移動なし）',scarletNumbers:'強さを入れ替える異なる数字を2つ選択',timeStone:'墓地のL以外のフォロワーを山札の下へ戻す（任意）',mindStone:'手札に加える相手のL以外のフォロワーを選択',realityStone:'場が流れるまでの状態を選択（未選択で確定すると変更しない）',soulStone:'未使用のストーンを山札・墓地から2枚まで選択（相手に公開）',addedDestroy:'手札から破壊するカードを'+q.min+'〜'+q.max+'枚選択',dragapultReturn:'山札に戻す手札を2枚選択',jokerTarget:'手札を奪う相手を1人選択（最小数字が同じ場合はランダム）',libraTarget:'効果を選んでもらう相手を1人選択',libraVote:'どちらかの永続効果を選んでください'})[q.stage] || cardChoiceHints[q.stage] || (spectator?escapeHtml(G.players[q.owner].name)+'が破壊するカードを選んでいます。':q.stage==='moonDestroy'?'自分の山札から破壊するカードを1枚選択。未選択で破壊せず終了':q.stage==='cerebroReturn'?'相手に公開して山札へ戻すフォロワーを1枚選択':q.stage==='captain'?'コスト1以下の英種族を2枚まで選択（数字の小さいカードが上になります）':q.stage==='homuraReturn'?'手札に戻すならカードを選択。戻さない場合は未選択で確定':q.stage==='ava'?'このカードの上に出すフォロワーを1枚選択':q.stage==='killer'?'山札の一番上：'+q.revealed[0].name+'。手札に加えるか破壊するか選択':q.stage==='sazaeDestroy'?'破壊するコスト3のフォロワーを1枚選択':q.stage==='rufusTarget'?'相手プレイヤーを1人選択':q.stage==='rufusDestroy'?'公開したカードから破壊する1枚を選択':q.stage==='dragonDestroy'?'破壊する龍種族フォロワーを1枚選択':q.stage==='destroy'?'破壊する魔種族フォロワーを0〜2枚選択':'手札に加えるフォロワーを'+q.min+'枚選択');
   modal.innerHTML = '<section style="background:#172231;color:white;padding:20px;border-radius:14px;max-width:950px;max-height:85vh;overflow:auto"><h2>'+escapeHtml(q.source)+'</h2><p>'+instructions+'</p>'+(q.stage==='killer'?cardHtml(q.revealed[0],false):'')+'<div id="excelChoiceCards" style="display:flex;gap:8px;flex-wrap:wrap"></div><button id="excelChoiceConfirm" style="padding:12px;margin-top:16px">選択を確定</button></section>';
   const list = modal.querySelector('#excelChoiceCards');
   if (q.stage === 'conanGuess') {
@@ -6549,7 +6670,7 @@ function renderExcelChoice() {
 function finishExcelChoice(cpu = false) {
   const q=G?.pendingExcelChoice;
   if(!q || (!cpu && !canOperateEffect(q.owner)))return;
-  const p=G.players[q.owner], zone=q.stage==='libraVote'?q.ids.map(id=>({id})):q.stage==='addedDestroy'||q.stage==='dragapultReturn'?p.hand:q.stage==='killer'?q.ids.map(id=>({id})):q.stage==='homuraReturn'?G.field.map(x=>x.card):q.stage==='ava'?p.hand:q.stage==='takemichi'?[...p.deck,...p.grave]:targetStages.includes(q.stage)?q.ids.map(id=>({id})):q.stage==='rufusDestroy'?q.revealed:['tanjiroHand','conanSecret','destroy','dragonDestroy','sazaeDestroy','captain','cerebroReturn'].includes(q.stage)?p.hand:p.deck;
+  const p=G.players[q.owner], zone=['ironMan','frierenDestroy','cinnamonPlay','bocchiFlowDestroy'].includes(q.stage)?p.hand:q.stage==='timeStone'?p.grave:q.stage==='soulStone'?[...p.deck,...p.grave]:['magnetoMove','mindStone'].includes(q.stage)?G.field.map(x=>x.card):q.stage==='libraVote'?q.ids.map(id=>({id})):q.stage==='addedDestroy'||q.stage==='dragapultReturn'?p.hand:q.stage==='killer'?q.ids.map(id=>({id})):q.stage==='homuraReturn'?G.field.map(x=>x.card):q.stage==='ava'?p.hand:q.stage==='takemichi'?[...p.deck,...p.grave]:targetStages.includes(q.stage)?q.ids.map(id=>({id})):q.stage==='rufusDestroy'?q.revealed:['tanjiroHand','conanSecret','destroy','dragonDestroy','sazaeDestroy','captain','cerebroReturn'].includes(q.stage)?p.hand:p.deck;
   const ids=[...new Set(q.selected)];
   if(ids.length<q.min || ids.length>q.max || ids.some(id=>!q.ids.includes(id)||!zone.some(c=>c.id===id)))return;
   if(q.stage==='libraVote' && !libraAvailableWords().some(w=>w.id===ids[0]))return;
@@ -6560,9 +6681,15 @@ function finishExcelChoice(cpu = false) {
   if(['oilSearch','cerebroSearch'].includes(q.stage)&&ids.some(id=>{const c=p.deck.find(x=>x.id===id);return !c||c.kind!=='follower'||c.number==='L';}))return;
   G.pendingExcelChoice=null;
   document.getElementById('excelChoiceModal')?.remove();
+  if(q.stage==='bocchiFlowDestroy'){
+    for(const id of ids)destroyHandCard(p,p.hand.find(c=>c.id===id),q.source,'6');
+    delete G.flowResumeSeat;flow(q.flowPlayer);render();
+    if(!cpu&&isCpuTurn()&&!hasPendingEffect())cpuLoop();
+    return;
+  }
   if(q.stage==='zenmaiDestroy') {
     const card=p.deck.find(c=>c.id===ids[0]);
-    if(card && !preventEndoDestruction(p,q.source,q.owner)) {
+    if(card && !isDestructionImmune(card) && !preventEndoDestruction(p,q.source,q.owner)) {
       p.deck=p.deck.filter(c=>c.id!==card.id);
       resetSunrakuEffect(card);p.grave.push(card);
       queueDestroyedTrigger(p,card,q.source,'4');
@@ -6574,6 +6701,7 @@ function finishExcelChoice(cpu = false) {
     if(!cpu){if(!hasPendingEffect())checkWinner();afterAction(q.owner);}
     return;
   }
+  if(resolveDecemberChoice(q,ids,cpu)) { if(!cpu){if(!hasPendingEffect())checkWinner();afterAction(q.actor??q.owner);} return; }
   if(resolveAddedChoice(q,ids,cpu)) { if(!cpu){if(!hasPendingEffect())checkWinner();afterAction(q.actor??q.owner);} return; }
   if (cardChoiceHints[q.stage]) {
     const actor = q.actor ?? q.owner;
@@ -6607,8 +6735,10 @@ function finishExcelChoice(cpu = false) {
         drawCards(p,p.deck.length);
         const cards = p.hand.filter(c=>c.kind==='follower' && c.tribe==='英種族');
         applyNumberChange({source:q.source,value:7,priority:0,includeL:true,cardIds:cards.map(c=>c.id)});
-        G.revolution=false; G.conflict=false;
-        G.sherryRestoreRevolution=null; G.sherryRestoreConflict=null;
+        if(currentFieldState()!=='normal'){
+          transitionFieldState('normal');
+          log('江戸川コナン：場を通常状態に戻しました。');
+        }
       }
     } else if (q.stage === 'tanjiroHand') {
       const card = p.hand.find(c=>c.id===ids[0]);
@@ -6619,9 +6749,9 @@ function finishExcelChoice(cpu = false) {
         else p.deck = shuffle(p.deck);
       }
     } else if (q.stage === 'tanjiroDeck') {
-      const chosen = p.deck.filter(c=>ids.includes(c.id));
+      const chosen = p.deck.filter(c=>ids.includes(c.id)&&!isDestructionImmune(c));
       if(q.handDestroyed&&chosen.length===2)addTitleProgress(q.owner,'tanjiro_three');
-      p.deck = shuffle(p.deck.filter(c=>!ids.includes(c.id)));
+      p.deck = shuffle(p.deck.filter(c=>!chosen.includes(c)));
       for (const card of chosen) { resetSunrakuEffect(card); p.grave.push(card);queueDestroyedTrigger(p,card,q.source,'2'); }
     }
     if (!cpu) { if (!hasPendingEffect()) checkWinner(); afterAction(actor); }
@@ -6630,7 +6760,7 @@ function finishExcelChoice(cpu = false) {
   if(['moonDestroy','cerebroReturn','cerebroSearch','captain'].includes(q.stage)){
     if(q.stage==='moonDestroy'){
       const card=p.deck.find(x=>x.id===ids[0]);
-      if(card&&!preventEndoDestruction(p,q.source,q.actor)){p.deck=p.deck.filter(x=>x.id!==card.id);resetSunrakuEffect(card);p.grave.push(card);log(p.name+'：満月で「'+card.name+'」を破壊しました。');}
+      if(card&&!isDestructionImmune(card)&&!preventEndoDestruction(p,q.source,q.actor)){p.deck=p.deck.filter(x=>x.id!==card.id);resetSunrakuEffect(card);p.grave.push(card);log(p.name+'：満月で「'+card.name+'」を破壊しました。');}
       continueFullMoon(q);
     }else if(q.stage==='cerebroReturn'){
       const card=p.hand.find(x=>x.id===ids[0]), number=currentNumberLabel(card);
@@ -6676,7 +6806,7 @@ function finishExcelChoice(cpu = false) {
     log('花垣武道：佐野万次郎を手札に加えました。');
   } else if(q.stage==='killer') {
     const top=p.deck[p.deck.length-1];
-    if(top?.id===q.revealed[0].id){p.deck.pop();if(ids[0]==='destroy'){resetSunrakuEffect(top);p.grave.push(top);}else p.hand.push(top);}
+    if(top?.id===q.revealed[0].id && !(ids[0]==='destroy'&&isDestructionImmune(top))){p.deck.pop();if(ids[0]==='destroy'){resetSunrakuEffect(top);p.grave.push(top);}else p.hand.push(top);}
     collectEffectResults();G.effectResultContext=null;
     const spell=p.hand.find(x=>x.id===q.spellId);spell.excelResolved=true;
     doPlay(q.owner,p.hand.findIndex(x=>x.id===q.followerId),q.spellId);delete spell.excelResolved;
@@ -6692,7 +6822,7 @@ function finishExcelChoice(cpu = false) {
   } else if(q.stage==='rufusDestroy') {
     const op=G.players[q.target], chosen=q.revealed.find(c=>c.id===ids[0]);
     G.rufusShot={sequence:G.effectSequence,at:Date.now(),cards:q.revealed.map(c=>({...c})),chosen:chosen.id};
-    const prevented=preventEndoDestruction(op,q.source,q.owner);
+    const prevented=isDestructionImmune(chosen)||preventEndoDestruction(op,q.source,q.owner);
     op.deck=op.deck.filter(c=>!q.ids.includes(c.id));
     if(!prevented){resetSunrakuEffect(chosen);op.grave.push(chosen);queueDestroyedTrigger(op,chosen,q.source,'5');}
     op.deck.unshift(...shuffle(q.revealed.filter(c=>prevented||c.id!==chosen.id)));
@@ -6704,9 +6834,9 @@ function finishExcelChoice(cpu = false) {
   } else if(q.stage==='dragonDestroy') {
     ids.forEach(id=>destroyHandCard(p,p.hand.find(c=>c.id===id),q.source,'6'));
   } else if(q.stage==='destroy') {
-    ids.forEach(id=>destroyHandCard(p,p.hand.find(c=>c.id===id),q.source,'L'));
+    const destroyed=ids.filter(id=>destroyHandCard(p,p.hand.find(c=>c.id===id),q.source,'L')).length;
     const candidates=p.deck.filter(c=>c.kind==='follower'&&c.tribe==='魔種族');
-    const count=Math.min(ids.length,candidates.length);
+    const count=Math.min(destroyed,candidates.length);
     if(count) {
       beginExcelChoice({owner:q.owner,source:q.source,stage:'search',ids:candidates.map(c=>c.id),min:count,max:count});
       if(!cpu)render();
@@ -6741,6 +6871,7 @@ function luxordTargetCount() {
 }
 function resolveExcelFanfare(pi,c) {
   const p=G.players[pi];
+  if(resolveDecemberFanfare(pi,c))return true;
   switch(c.name) {
     case 'サタン': {
       const targets=[];
@@ -6810,7 +6941,7 @@ function resolveExcelFanfare(pi,c) {
     case 'サイタマ':
       flow(pi);G.flowResumeSeat=G.current;return true;
     case 'アルセウス': {
-      const pool=DATA.catalog.filter(x=>ONLINE_IMPLEMENTED_NAMES.has(x.name));
+      const pool=DATA.catalog.filter(x=>ONLINE_IMPLEMENTED_NAMES.has(x.name)&&x.name!==bodyName&&!EXODIA_PARTS.includes(x.name));
       let transformed=0;
       p.deck=p.deck.map((old,i)=>{
         const choices=pool.filter(x=>x.kind===old.kind&&(x.kind==='spell'||String(x.number)===String(old.number)));
@@ -6834,7 +6965,7 @@ function resolveExcelFanfare(pi,c) {
       return true;
     }
     case '佐野万次郎':
-      G.conflict=!G.conflict;G.revolution=false;G.sherryRestoreRevolution=null;G.sherryRestoreConflict=null;
+      transitionFieldState('conflict');
       if(G.conflict)(G.sanoConflictActivatedBy ||= {})[pi]=true;
       log('佐野万次郎：場を'+(G.conflict?'抗争状態（BPのみで比較）':'通常状態')+'にしました。');
       // セリフ再生中のみ番を停止する。BGM本編は操作を再開してから流す。
@@ -6926,10 +7057,8 @@ function resolveExcelFanfare(pi,c) {
     case 'ともだち':
       if(tomodachiCanActivate()) {
         recordFollowerEffect(pi,c.name);
-        G.revolution=G.conflict || !G.revolution;
-        G.conflict=false;
+        transitionFieldState('revolution');
         if(G.revolution)addTitleProgress(pi,"tomodachi_revolt");
-        if(G.sherryRestoreRevolution!=null){G.sherryRestoreRevolution=G.revolution;G.sherryRestoreConflict=false;}
         log('ともだち：全員の墓地にLが合計6枚あるため'+(G.revolution?'革命状態':'通常状態')+'にしました。');
       } else log('ともだち：墓地のLが合計6枚ではないため効果は発動しません。');
       return true;
@@ -6981,7 +7110,7 @@ function renderClassicPicker(){
 
 function followerEffectSnapshot(){
   const card=c=>[c.id,c.number,c.bp,c.cost,c.tribe,c.zomaBonus||0,c.bigLightBoost||false];
-  const flags=['numberChanges','revolution','conflict','forbiddenNumber','forbiddenNumbers','gabrielPendingOwner','newWordPendingOwner','makimaPending','gabrielBuffOwner','newWordBuffOwner','makimaActive'];
+  const flags=['numberChanges','revolution','conflict','sherryRestoreRevolution','sherryRestoreConflict','forbiddenNumber','forbiddenNumbers','gabrielPendingOwner','newWordPendingOwner','makimaPending','gabrielBuffOwner','newWordBuffOwner','makimaActive'];
   return JSON.stringify({players:G.players.map(p=>({hand:p.hand.map(card),deck:p.deck.map(card),grave:p.grave.map(card),cost:p.cost})),field:G.field.map(x=>[x.player,card(x.card)]),flags:flags.map(k=>G[k]??null)});
 }
 function beginFollowerEffect(owner,c){
@@ -7265,7 +7394,7 @@ function resolveDeathNote(name,cpu=false){
     const error=document.getElementById('deathNoteError');if(error)error.textContent='「夜神月」は宣言できません。別の名前を入力してください。';return false;
   }
   // Snapshot all targets before any Bell Angel draw/replacement effect resolves.
-  const targets=G.players.map(p=>({p,hand:p.hand.filter(c=>c.kind==='follower'&&c.name===name),deck:p.deck.filter(c=>c.kind==='follower'&&c.name===name)}));
+  const targets=G.players.map(p=>({p,hand:p.hand.filter(c=>c.kind==='follower'&&c.name===name&&!isDestructionImmune(c)),deck:p.deck.filter(c=>c.kind==='follower'&&c.name===name&&!isDestructionImmune(c))}));
   let destroyedCount=0;
   for(const {p,hand,deck} of targets){
     if(!hand.length&&!deck.length)continue;
@@ -7459,7 +7588,7 @@ function syncLemonChains(){
 }
 
 function recoverMatchMusic(){
-  if(entryBgmPause)return;
+  if(entryBgmPause||deckBuilderIsOpen())return;
   if(G?.shikiResolution || G?.pendingShikiEntry || (G?.pendingExcelChoice?.stage.startsWith('libra') && G.pendingExcelChoice.stage!=='libraSearch'))return;
   if(document.hidden || !G || G.winner || !gameBgmEnabled || (!onlineMode && !gameStarted))return;
   const session=zomaBgmSession;
@@ -7491,7 +7620,7 @@ function libraBonus(c,kind){
   return v+(g.choice==='1'&&owner===g.actor?1:g.choice==='2'&&owner!==g.actor&&c.tribe==='英種族'?1:0);
  },0);
 }
-function effectiveBP(c){return Number(c.bp||0)+libraBonus(c,'bp');}
+function effectiveBP(c){return Number(c.bp||0)+libraBonus(c,'bp')+(c.name==='サノス'&&powerStoneActive(c)?10000:0);}
 function resolveAddedFanfare(pi,c){
  const p=G.players[pi], choose=(stage,cards,min,max)=>{if(cards.length)beginExcelChoice({actor:pi,owner:pi,source:c.name,stage,ids:cards.map(x=>x.id),min,max:Math.min(max,cards.length)});};
  switch(c.name){
@@ -7594,6 +7723,7 @@ function modifierDetails(c){
  const override=activeNumberChange(c);
  if(override)add(override.source||'数字変更効果','数字を'+currentNumberLabel(c)+'に変更（優先度 '+override.priority+'）');
  else if(c.kind==='follower'&&c.number!=='L'){
+  if(powerStoneActive(c))add('パワーストーン','数字7・BP +10000');
   if(c.zomaBonus)add('大魔王ゾーマ','数字 '+(c.zomaBonus>0?'+':'')+c.zomaBonus);
   if(G.makimaActive&&['英種族','魔種族'].includes(c.tribe))add('マキマ',c.tribe==='英種族'?'数字 +2':'数字 -2');
   if(c.bigLightBoost)add('ビッグライト','数字 +1');
@@ -7607,16 +7737,22 @@ function modifierDetails(c){
   if(c.name==='仮面ライダーダブル'&&G.field.some(e=>e.card.id===c.id))add(c.name,'場では数字6');
   if(libraBonus(c,'number'))add('リブラ','数字 +'+libraBonus(c,'number'));
  }
+ if(c.goblinNumberDelta)add('グリーンゴブリン','数字 '+c.goblinNumberDelta);
  if(libraBonus(c,'bp'))add('リブラ','BP +'+libraBonus(c,'bp'));
  if(libraBonus(c,'cost'))add('リブラ','コスト '+libraBonus(c,'cost')+'（最小0）');
  for(const [key,source] of [['demonDrugBonus','鬼人薬'],['baronBonus','バロン・サメディ'],['marioPenalty','マリオ']])if(c[key])add(source,'BP '+(key==='marioPenalty'?'-':'+')+c[key]);
  if(c.yoshiBoost)add('ヨッシー','BP +6000');
+ if(c.ironManBoost)add('アイアンマン','BPを2倍（累計 +'+c.ironManBoost+'）');
+ if(c.blackPantherBoost)add('ブラックパンサー','BPを2倍（累計 +'+c.blackPantherBoost+'）');
+ if(c.magnetoCostChanged)add('マグニートー','コストを3に変更');
+ if(c.thanosZeroCost)add('サノス','コストを0に変更');
  if(c.sunrakuBoost)add('サンラク','数字・効果を変更');
  if(c.arceusDiscount)add('アルセウス','コストを軽減');
  if(c.transformedBy)add(c.transformedBy,c.transformedFrom+'からカード（BP・効果を含む）を変化');
  if(c.avaBlessedByAva||c.avaReturn)add('アヴァ','場が流れた時に手札に戻す効果');
  if(c.homuraReturn)add('暁美ほむら','場が流れた時に手札に戻す効果');
  const cost=effectiveCost(c,G.players[owner]);if(Number.isFinite(c.oilReservedCost))add('油屋','コスト '+cost);else if(cost!==Number(c.cost)&&!libraBonus(c,'cost'))add(c.name,'条件成立によりコスト '+cost);
+ if(expoActive()&&c.kind==='follower'&&c.number!=='L'&&fieldNumberWithoutExpo(c)>=4)add('20世紀博','数字を1に変更（残り'+(G.expoUntilRound-G.turn+1)+'回の場流し）');
  const changes=[];
  const numberChanged=c.kind==='follower' && String(base.number)!==String(currentNumberLabel(c));
  const bpChanged=c.kind==='follower' && Number(base.bp||0)!==effectiveBP(c);
@@ -7822,6 +7958,8 @@ function libraSubtitleHtml(q,now=Date.now()){
 function ob5EffectValue(c,p,pi){
   const spirits=p.hand.filter(x=>x!==c && isSpirit(x)).length;
   switch(c.name){
+    case 'シナモン':return p.hand.some(x=>x.id!==c.id&&x.kind==='follower'&&fieldNumber(x)===1)?12:0;
+    case '後藤ひとり':return !G.field.length&&p.hand.length>=3?8:2;
     case 'ムーミン':return Math.min(4,p.deck.length)*2-3;
     case 'セーラームーン':return p.sailorMoonGranted?0:spirits*2;
     case 'レム':return Math.min(2,spirits)*5;
@@ -7841,6 +7979,10 @@ function oilSearchCandidates(p){
   return p.deck.filter(c=>c.kind==='follower' && c.number!=='L' && !numbers.has(currentNumberLabel(c)));
 }
 function chooseCpuOb5Spell(c,p){
+  const stone=p.hand.filter(s=>infinityStoneNames.includes(s.name)&&effectiveCost(c,p)+s.cost<=availableCost(p,s)&&canPlay(c,p,s)).sort((a,b)=>doomSpellValue(b,c,p)-doomSpellValue(a,c,p))[0];
+  if(stone)return stone;
+  const expo=p.hand.find(s=>s.name==='20世紀博'&&effectiveCost(c,p)+s.cost<=availableCost(p,s)&&canPlay(c,p,s));
+  if(expo&&G.revolution&&Number(c.number)>=4)return expo;
   if(cpuDifficulty!=='komatsungo')return null;
   const spell=p.hand.find(s=>s.name==='油屋');
   return spell && oilSearchCandidates(p).length && effectiveCost(c,p)+spell.cost<=availableCost(p,spell) && canPlay(c,p,spell)?spell:null;
@@ -7873,4 +8015,342 @@ function applySatanTransformation(event){
         log('サタン：'+op.name+'の手札のフォロワー1枚をサタンズサーヴァントに変化させました。');
       });
 
+}
+
+// 2026-12-19: card update. All effects use the shared serializable game state.
+const infinityStoneNames=['パワーストーン','マインドストーン','タイムストーン','リアリティストーン','スペースストーン','ソウルストーン'];
+function currentStrengthOrder(){
+  const order=G?.revolution?[7,6,5,4,3,2,1,8]:[1,2,3,4,5,6,7,8];
+  for(const swap of G?.scarletSwaps||[]){const a=order.indexOf(swap.a),b=order.indexOf(swap.b);if(a>=0&&b>=0)[order[a],order[b]]=[order[b],order[a]];}
+  return order;
+}
+function powerStoneActive(c){
+  if(!G||!Number.isInteger(G.turn)||c.name!=='サノス')return false;
+  const owner=G.players.findIndex(p=>p.hand.some(x=>x.id===c.id));
+  return (owner>=0&&G.players[owner].powerStoneRound===G.turn)||(c.powerStoneFieldRound===G.turn&&G.field.some(e=>e.card.id===c.id));
+}
+function resolveBannerFlow(){
+  for(const p of G.players)for(let i=0;i<p.hand.length;i++){
+    const old=p.hand[i];
+    const name=old.name==='ハルク'&&old.bannerHulk?'ブルースバナー':old.name==='ブルースバナー'&&Math.random()<0.2?'ハルク':null;
+    if(!name)continue;
+    const target=DATA.catalog.find(c=>c.name===name);
+    const card={...target,id:old.id,originHistory:[...(old.originHistory||[])]};
+    if(name==='ハルク')card.bannerHulk=true;
+    recordCardOrigin(card,'ブルースバナー',old.name+'から変化');
+    p.hand[i]=card;
+    log('ブルースバナー：'+p.name+'の手札のカードが'+name+'に変化しました。');
+  }
+}
+// Magneto: serializable pre-play phase. No card movement or cost payment until landing.
+const MAGNETO_ENTRY_MS=2000;
+let magnetoEntryTimer=null,magnetoEntryTimerId=null;
+function clearMagnetoEntry(){
+  if(magnetoEntryTimer!==null)clearTimeout(magnetoEntryTimer);
+  magnetoEntryTimer=null;magnetoEntryTimerId=null;
+  window.stopMagnetoVisual?.();
+}
+function queueMagnetoEntry(q,targetId){
+  G.magnetoEntrySerial=(G.magnetoEntrySerial||0)+1;
+  G.pendingMagnetoEntry={
+    id:String(G.matchId)+':magneto:'+G.magnetoEntrySerial,
+    owner:q.owner,driver:activeHumanSeat(),followerId:q.followerId,targetId,
+    spellId:q.spellId??null,effectPlay:!!q.effectPlay,endsAt:Date.now()+MAGNETO_ENTRY_MS
+  };
+  locked=true;G.actionLocked=true;
+  selected=selectedSpell=previewHandId=null;
+  closeCardZoom();
+  render();
+}
+function syncMagnetoEntry(){
+  const event=G?.pendingMagnetoEntry;
+  if(!event||G.winner){clearMagnetoEntry();return;}
+  // Visual errors must never strand the shared game phase.
+  try{window.syncMagnetoVisual?.(event);}catch(e){console.warn('Magneto visual:',e);window.stopMagnetoVisual?.();}
+  if(magnetoEntryTimerId===event.id)return;
+  if(magnetoEntryTimer!==null)clearTimeout(magnetoEntryTimer);
+  magnetoEntryTimerId=event.id;
+  const finish=()=>{
+    magnetoEntryTimer=null;
+    if(G?.pendingMagnetoEntry?.id!==event.id||G.winner){clearMagnetoEntry();return;}
+    if(onlineMode&&activeHumanSeat()!==event.driver)return; // viewers never change match state
+    if(!finishMagnetoEntry(event.id))magnetoEntryTimer=setTimeout(finish,80);
+  };
+  magnetoEntryTimer=setTimeout(finish,Math.max(0,Math.min(MAGNETO_ENTRY_MS,event.endsAt-Date.now())));
+}
+function finishMagnetoEntry(id){
+  const e=G?.pendingMagnetoEntry;
+  if(!e||e.id!==id||G.winner||Date.now()<e.endsAt)return false;
+  if(onlineMode){
+    const a=window.DAISHUGO_ONLINE_ADAPTER;
+    if(activeHumanSeat()!==e.driver||!canOperateEffect(e.driver)||a&&!a.hasCommittedMagnetoEntry?.(id))return false;
+  }
+  const p=G.players[e.owner],c=p?.hand.find(x=>x.id===e.followerId),spell=p?.hand.find(x=>x.id===e.spellId);
+  const eligible=c&&c.name==='マグニートー'&&(!e.spellId||spell)&&magnetoChoices(c,p,spell).ids.includes(e.targetId)
+    &&(e.effectPlay||effectiveCost(c,p)+(spell?.cost||0)<=availableCost(p,spell));
+  delete G.pendingMagnetoEntry;
+  clearMagnetoEntry();locked=false;G.actionLocked=false;
+  if(!eligible){delete G.spellAnnouncementPermit;render();if(isCpuTurn())cpuLoop();return true;}
+  const i=G.field.findIndex(x=>x.card.id===e.targetId),entry=G.field[i];
+  G.field.push(G.field.splice(i,1)[0]);
+  log('マグニートー：'+entry.card.name+'を場の一番上に移動しました。');
+  c.magnetoPrepared=true;
+  if(!doPlay(e.owner,p.hand.indexOf(c),e.spellId,e.effectPlay)){
+    // Guard stale/invalid continuations without consuming a card or leaving a partial reorder.
+    delete c.magnetoPrepared;
+    G.field.splice(G.field.indexOf(entry),1);G.field.splice(i,0,entry);
+    delete G.spellAnnouncementPermit;
+    render();if(isCpuTurn())cpuLoop();return true;
+  }
+  afterAction(e.owner);
+  notifyGameChanged();
+  return true;
+}
+function magnetoChoices(c,p,spell){
+  const bonus=G.qurioBonus,used=G.qurioUsed,expo=G.expoUntilRound;
+  if(spell?.name==='20世紀博')G.expoUntilRound=G.turn+1;
+  const preview=spell?.name==='鬼人薬'?{...c,bp:c.bp+4000}:spell?.name==='ビッグライト'?{...c,bigLightBoost:true}:c;
+  if(spell?.name==='キュリア'){G.qurioBonus=(bonus||0)+2;G.qurioUsed=true;}
+  try{return {ids:G.field.filter(e=>e.card.kind==='follower'&&effectiveCost(e.card,G.players[e.player])===0&&canPlayBase(preview,p,e.card)).map(e=>e.card.id),canSkip:canPlayBase(preview,p)};}
+  finally{G.qurioBonus=bonus;G.qurioUsed=used;if(expo===undefined)delete G.expoUntilRound;else G.expoUntilRound=expo;}
+}
+function resolveDecemberFanfare(pi,c){
+  const p=G.players[pi],choose=(stage,cards,count)=>{const n=Math.min(count,cards.length);if(n)beginExcelChoice({actor:pi,owner:pi,source:c.name,stage,ids:cards.map(x=>x.id),min:n,max:n});};
+  switch(c.name){
+    case 'シナモン':{
+      const cards=p.hand.filter(x=>x.id!==c.id&&x.kind==='follower'&&fieldNumber(x)===1&&!isNumberForbidden(x));
+      if(cards.length&&!(G.spaceStoneRound===G.turn&&p.followersPlayedRound===G.turn))beginExcelChoice({actor:pi,owner:pi,source:c.name,stage:'cinnamonPlay',ids:cards.map(x=>x.id),min:0,max:1});
+      return true;
+    }
+    case '後藤ひとり':drawCards(p,1);return true;
+    case 'ブルースバナー':return true;
+    case 'アイアンマン':choose('ironMan',p.hand.filter(x=>x.kind==='follower'&&x.tribe==='英種族'),2);return true;
+    case 'フリーレン':choose('frierenDestroy',p.hand.filter(x=>x.kind==='follower'&&x.tribe==='英種族'),1);return true;
+    case 'グリーンゴブリン':
+      G.players.forEach((op,seat)=>{if(seat===pi)return;const cards=shuffle(op.hand.filter(x=>x.kind==='follower')).slice(0,2);cards.forEach(x=>x.goblinNumberDelta=(x.goblinNumberDelta||0)-1);if(cards.length)log('グリーンゴブリン：'+op.name+'の手札のフォロワー'+cards.length+'枚の数字を-1しました。');});return true;
+    case 'ドラえもん':choose('search',p.deck.filter(x=>x.kind==='spell'),1);return true;
+    case 'マグニートー':{
+      const at=G.field.findIndex(e=>e.card.id===c.id),below=G.field[at-1];
+      if(!below||effectiveCost(below.card,G.players[below.player])!==0)return true;
+      const returned=G.field.filter(e=>e.card.kind==='follower'&&effectiveCost(e.card,G.players[e.player])===0);
+      for(const entry of returned){resetSunrakuEffect(entry.card);entry.card.cost=3;delete entry.card.thanosZeroCost;entry.card.magnetoCostChanged=true;G.players[entry.player].deck.unshift(entry.card);}
+      G.field=G.field.filter(e=>!returned.includes(e));log('マグニートー：コスト0のフォロワー'+returned.length+'枚をコスト3に変更して持ち主の山札の下へ戻しました。');return true;
+    }
+    case 'ブラックパンサー':doubleDecemberBP(c,'blackPantherBoost');log('ブラックパンサー：自身のBPを2倍にしました。');return true;
+    case 'ドクターストレンジ':p.strangeCharges=(p.strangeCharges||0)+1;log('ドクターストレンジ：次の対象フォロワーのファンファーレを2回発動します。');return true;
+    case 'スカーレットウィッチ':
+      if(p.deck.length)beginExcelChoice({actor:pi,owner:pi,source:c.name,stage:'scarletNumbers',ids:['1','2','3','4','5','6','7'],min:2,max:2});
+      return true;
+    case 'サノス':{
+      const used=p.usedInfinityStones||[];
+      if(p.thanosSnapUsed||!infinityStoneNames.every(name=>used.includes(name)&&p.grave.some(x=>x.name===name)))return true;
+      p.thanosSnapUsed=true;
+      queueThanosSnap(pi,c);
+      return true;
+    }
+    default:return false;
+  }
+}
+function doubleDecemberBP(c,key){
+  const add=effectiveBP(c);
+  c.bp=Number(c.bp||0)+add;c[key]=(c[key]||0)+add;
+}
+function resolveDecemberChoice(q,ids,cpu){
+  const p=G.players[q.owner];
+  switch(q.stage){
+    case 'cinnamonPlay':{
+      if(!ids.length)return true;
+      const card=p.hand.find(x=>x.id===ids[0]);
+      if(card&&card.kind==='follower'&&fieldNumber(card)===1&&!isNumberForbidden(card)){
+        log('シナモン：'+card.name+'をコストを払わず場に出しました。');
+        doPlay(q.owner,p.hand.indexOf(card),null,true);
+      }
+      return true;
+    }
+    case 'ironMan':ids.forEach(id=>doubleDecemberBP(p.hand.find(c=>c.id===id),'ironManBoost'));log('アイアンマン：英種族フォロワー'+ids.length+'枚のBPを2倍にしました。');return true;
+    case 'frierenDestroy':if(destroyHandCard(p,p.hand.find(c=>c.id===ids[0]),q.source,'3'))drawCards(p,2);return true;
+    case 'magnetoMove':{
+      const c=p.hand.find(x=>x.id===q.followerId),spell=p.hand.find(x=>x.id===q.spellId);
+      if(!c)return true;
+      const options=magnetoChoices(c,p,spell);
+      if(ids.length&&!options.ids.includes(ids[0])||!ids.length&&!options.canSkip)return true;
+      if(ids.length){queueMagnetoEntry(q,ids[0]);return true;}
+      c.magnetoPrepared=true;doPlay(q.owner,p.hand.indexOf(c),q.spellId,q.effectPlay);return true;
+    }
+    case 'scarletNumbers':(G.scarletSwaps ||= []).push({a:Number(ids[0]),b:Number(ids[1]),remaining:3});log('スカーレットウィッチ：数字'+ids[0]+'と'+ids[1]+'の強さを3回の場流しまで入れ替えます。');return true;
+    case 'realityStone':
+      if(['normal','revolution','conflict'].includes(ids[0])){
+        const before=currentFieldState();
+        if(temporaryFieldRestoreState()===null){G.sherryRestoreRevolution=before==='revolution';G.sherryRestoreConflict=before==='conflict';}
+        setFieldState(ids[0]);
+        log('リアリティストーン：場が流れるまで'+fieldStateLabel(ids[0])+'にしました。');
+      }else log('リアリティストーン：場の状態を変更しませんでした。');
+      break;
+    case 'timeStone':{
+      const card=p.grave.find(x=>x.id===ids[0]);if(card){p.grave=p.grave.filter(x=>x.id!==card.id);p.deck.unshift(card);}break;
+    }
+    case 'soulStone':{
+      const cards=[...p.deck,...p.grave].filter(x=>ids.includes(x.id)&&infinityStoneNames.includes(x.name)&&x.name!=='ソウルストーン'&&!(p.usedInfinityStones||[]).includes(x.name));
+      for(const card of cards){
+        const zone=p.deck.includes(card)?p.deck:p.grave;
+        zone.splice(zone.indexOf(card),1);p.hand.push(card);
+        log('ソウルストーン：'+card.name+'を相手に公開して手札に加えました。');
+      }
+      p.deck=shuffle(p.deck);break;
+    }
+    case 'mindStone':{
+      const entry=G.field.find(x=>x.card.id===ids[0]);if(entry){G.field=G.field.filter(x=>x!==entry);resetSunrakuEffect(entry.card);recordCardOrigin(entry.card,'マインドストーン',G.players[entry.player].name+'の場から取得');p.hand.push(entry.card);recordNewCardReveal(q,entry.card,'を手札に加えた。');}break;
+    }
+    default:return false;
+  }
+  finishStoneFanfare(q.actor,q.followerId,q.follower,q.continuation);
+  return true;
+}
+function applyInfinityStone(pi,spell,c,continuation){
+  const p=G.players[pi], context={actor:pi,owner:pi,source:spell.name,followerId:c.id,follower:{...c},continuation};
+  startEffectResults(pi,spell.name);
+  const choice=(stage,ids,min=1,max=1)=>{if(!ids.length)return false;beginExcelChoice({...context,stage,ids,min,max:Math.min(max,ids.length)});return true;};
+  switch(spell.name){
+    case 'パワーストーン':drawCards(p,1);p.powerStoneRound=G.turn+1;break;
+    case 'タイムストーン':drawCards(p,2);if(choice('timeStone',p.grave.filter(x=>x.kind==='follower'&&x.number!=='L').map(x=>x.id),0))return true;break;
+    case 'リアリティストーン':drawCards(p,1);if(choice('realityStone',['normal','revolution','conflict'],0))return true;break;
+    case 'スペースストーン':drawCards(p,1);G.spaceStoneRound=G.turn;break;
+    case 'マインドストーン':drawCards(p,1);if(choice('mindStone',G.field.filter(e=>e.player!==pi&&e.card.kind==='follower'&&e.card.number!=='L').map(e=>e.card.id)))return true;break;
+    case 'ソウルストーン':{
+      const cards=[...p.deck,...p.grave].filter(x=>infinityStoneNames.includes(x.name)&&x.name!=='ソウルストーン'&&!(p.usedInfinityStones||[]).includes(x.name)).filter((x,i,a)=>a.findIndex(y=>y.name===x.name)===i);
+      if(choice('soulStone',cards.map(x=>x.id),0,2))return true;
+      p.deck=shuffle(p.deck);break;
+    }
+  }
+  collectEffectResults(true);G.effectResultContext=null;
+  return false;
+}
+function finishStoneFanfare(pi,id,fallback,continuation){
+  collectEffectResults(true);G.effectResultContext=null;
+  const c=G.field.find(e=>e.card.id===id)?.card||fallback;
+  if(c)continueFollowerPlay(pi,c,continuation||{});
+}
+function resumeStrangeRepeat(){
+  if(!G?.strangeRepeatQueue?.length||locked||hasPendingEffect()||effectResolutionDepth>0)return false;
+  const q=G.strangeRepeatQueue.shift();
+  const c=G.field.find(e=>e.card.id===q.card.id)?.card||q.card;
+  if(q.remaining>1)G.strangeRepeatQueue.unshift({...q,remaining:q.remaining-1});
+  log('ドクターストレンジ：'+c.name+'のファンファーレを再発動します。');
+  beginFollowerEffect(q.owner,c);
+  if(c.name==='オールマイト'){drawCards(G.players[q.owner],1);if(q.below&&fieldNumber(q.below)===3&&G.field.length){flow(q.owner);G.flowResumeSeat=G.current;}}
+  else if(c.name==='ガブリエル')G.gabrielPendingOwner=q.owner;
+  else resolveFanfare(q.owner,c);
+  // Keep resolution serial: if another choice or presentation starts, wait for it.
+  if(!locked&&!hasPendingEffect())checkWinner();
+  return true;
+}
+
+
+// V13: serializable Infinity Stone and snap phases. Only the driver can resolve a committed phase.
+const INFINITY_STONE_MS=1350, THANOS_SNAP_MS=3600;
+const INFINITY_COLORS=['#ad55ff','#ffda44','#50f18c','#ff425d','#4ba9ff','#ff9d3b'];
+let infinityTimer=null,infinityTimerId=null;
+function infinityGemsHtml(p,i){
+  const used=Array.from(new Set(p.usedInfinityStones||[])).filter(n=>infinityStoneNames.includes(n));
+  return '<span class="infinity-gems" data-infinity-seat="'+i+'">'+used.map(n=>'<i class="infinity-player-gem" style="--gem:'+INFINITY_COLORS[infinityStoneNames.indexOf(n)]+'" title="'+n+'" aria-label="'+n+'"></i>').join('')+'</span>';
+}
+function clearInfinityEntry(resume=true){
+  if(infinityTimer!==null)clearTimeout(infinityTimer);
+  infinityTimer=null;infinityTimerId=null;
+  window.stopInfinityVisual?.(resume);
+}
+function queueInfinityEntry(pi,kind,details,duration){
+  const serial=G.infinityEntrySerial=(G.infinityEntrySerial||0)+1;
+  G.pendingInfinityEntry={id:String(G.matchId)+':infinity:'+serial,owner:pi,driver:activeHumanSeat(),kind,...details,duration,endsAt:Date.now()+duration};
+  locked=true;G.actionLocked=true;selected=selectedSpell=previewHandId=null;
+  closeCardZoom();render();
+}
+function queueStoneEntry(pi,spell,c,continuation){
+  queueInfinityEntry(pi,'stone',{stone:spell.name,spellId:spell.id,followerId:c.id,follower:{...c},continuation},INFINITY_STONE_MS);
+}
+function queueThanosSnap(pi,c){
+  const p=G.players[pi],targets=zone=>shuffle(zone.filter(x=>!isDestructionImmune(x))).slice(0,Math.ceil(zone.length/2)).map(x=>x.id);
+  queueInfinityEntry(pi,'snap',{followerId:c.id,sourceNumber:String(c.number),deckIds:targets(p.deck),handIds:targets(p.hand)},THANOS_SNAP_MS);
+}
+function syncInfinityEntry(){
+  const e=G?.pendingInfinityEntry;
+  if(!e||G.winner){clearInfinityEntry(!G?.winner);return;}
+  try{window.syncInfinityVisual?.(e);}catch(error){console.warn('Infinity visual:',error);window.stopInfinityVisual?.(true);}
+  if(infinityTimerId===e.id)return;
+  if(infinityTimer!==null)clearTimeout(infinityTimer);
+  infinityTimerId=e.id;
+  const finish=()=>{
+    infinityTimer=null;
+    if(G?.pendingInfinityEntry?.id!==e.id||G.winner){clearInfinityEntry(false);return;}
+    if(onlineMode&&activeHumanSeat()!==e.driver)return;
+    if(!finishInfinityEntry(e.id))infinityTimer=setTimeout(finish,80);
+  };
+  infinityTimer=setTimeout(finish,Math.max(0,Math.min(e.duration,e.endsAt-Date.now())));
+}
+function finishInfinityEntry(id){
+  const e=G?.pendingInfinityEntry;
+  if(!e||e.id!==id||G.winner||Date.now()<e.endsAt)return false;
+  if(onlineMode&&(activeHumanSeat()!==e.driver||!canOperateEffect(e.driver)||!window.DAISHUGO_ONLINE_ADAPTER?.hasCommittedInfinityEntry?.(id)))return false;
+  const p=G.players[e.owner];
+  delete G.pendingInfinityEntry;clearInfinityEntry(true);locked=false;G.actionLocked=false;
+  if(e.kind==='stone'){
+    const spell=p.grave.find(x=>x.id===e.spellId&&x.name===e.stone);
+    const c=G.field.find(x=>x.card.id===e.followerId)?.card||e.follower;
+    if(spell&&c){
+      p.usedInfinityStones=[...new Set([...(p.usedInfinityStones||[]),spell.name])];
+      if(!applyInfinityStone(e.owner,spell,c,e.continuation))continueFollowerPlay(e.owner,c,e.continuation||{});
+    }
+  }else{
+    startEffectResults(e.owner,'サノス');
+    const deck=p.deck.filter(x=>e.deckIds.includes(x.id)&&!isDestructionImmune(x));
+    p.deck=p.deck.filter(x=>!deck.includes(x));
+    for(const x of deck){resetSunrakuEffect(x);p.grave.push(x);queueDestroyedTrigger(p,x,'サノス',e.sourceNumber);}
+    let handCount=0;
+    for(const id of e.handIds){if(destroyHandCard(p,p.hand.find(x=>x.id===id),'サノス',e.sourceNumber))handCount++;}
+    for(const x of p.hand.filter(x=>x.kind==='follower')){x.cost=0;x.thanosZeroCost=true;}
+    log('サノス：山札'+deck.length+'枚・手札'+handCount+'枚をランダムに破壊し、残った手札のフォロワーのコストを0にしました。');
+    collectEffectResults(true);G.effectResultContext=null;
+  }
+  afterAction(e.owner);notifyGameChanged();return true;
+}
+
+// V15: a field-entry cut-in, serialized so all three/four seats pause at once.
+// The card has already been paid for and placed; BP effect resolves only after 2 seconds.
+const PANTHER_ENTRY_MS=2000;
+let pantherTimer=null,pantherTimerId=null;
+function clearPantherEntry(resume=true){
+  if(pantherTimer!==null)clearTimeout(pantherTimer);
+  pantherTimer=null;pantherTimerId=null;
+  window.stopPantherVisual?.(resume);
+}
+function queuePantherEntry(pi,c,continuation){
+  G.pantherEntrySerial=(G.pantherEntrySerial||0)+1;
+  G.pendingPantherEntry={id:String(G.matchId)+':panther:'+G.pantherEntrySerial,owner:pi,driver:activeHumanSeat(),cardId:c.id,continuation,duration:PANTHER_ENTRY_MS,endsAt:Date.now()+PANTHER_ENTRY_MS};
+  locked=true;G.actionLocked=true;selected=selectedSpell=previewHandId=null;
+  closeCardZoom();render();
+}
+function syncPantherEntry(){
+  const e=G?.pendingPantherEntry;
+  if(!e||G.winner){clearPantherEntry(!G?.winner);return;}
+  try{window.syncPantherVisual?.(e);}catch(error){console.warn('Panther visual:',error);window.stopPantherVisual?.(true);}
+  if(pantherTimerId===e.id)return;
+  if(pantherTimer!==null)clearTimeout(pantherTimer);
+  pantherTimerId=e.id;
+  const finish=()=>{
+    pantherTimer=null;
+    if(G?.pendingPantherEntry?.id!==e.id||G.winner){clearPantherEntry(false);return;}
+    if(onlineMode&&activeHumanSeat()!==e.driver)return;
+    if(!finishPantherEntry(e.id))pantherTimer=setTimeout(finish,80);
+  };
+  pantherTimer=setTimeout(finish,Math.max(0,Math.min(e.duration,e.endsAt-Date.now())));
+}
+function finishPantherEntry(id){
+  const e=G?.pendingPantherEntry;
+  if(!e||e.id!==id||G.winner||Date.now()<e.endsAt)return false;
+  if(onlineMode&&(activeHumanSeat()!==e.driver||!canOperateEffect(e.driver)||!window.DAISHUGO_ONLINE_ADAPTER?.hasCommittedPantherEntry?.(id)))return false;
+  const entry=G.field.find(x=>x.player===e.owner&&x.card.id===e.cardId&&x.card.name==='ブラックパンサー');
+  delete G.pendingPantherEntry;clearPantherEntry(true);locked=false;G.actionLocked=false;
+  if(entry)continueFollowerPlay(e.owner,entry.card,{...e.continuation,pantherShown:true});
+  afterAction(e.owner);notifyGameChanged();
+  return true;
 }

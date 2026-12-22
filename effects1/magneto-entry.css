@@ -1,0 +1,63 @@
+/* Magneto cut-in: the actual cards take part, above the existing battle field. */
+body.magneto-entry-active #field > .card { visibility:hidden !important; }
+#magnetoEntryScene {
+  position:fixed; inset:0; z-index:1000038; overflow:hidden;
+  pointer-events:auto; isolation:isolate;
+  background:radial-gradient(ellipse at 50% 47%,#300c3b38 0%,#0906159c 80%);
+  touch-action:none;
+}
+#magnetoEntryScene .magneto-stage {position:absolute;overflow:visible;isolation:isolate;pointer-events:none;}
+#magnetoEntryScene .magneto-stage::before {
+  content:"";position:absolute;inset:0;border-radius:10px;
+  background:linear-gradient(105deg,#3d0b4c28,#bc35e43a 50%,#58204b25);
+  box-shadow:inset 0 0 30px #c85dff60,0 0 28px #9e40e555;
+}
+#magnetoEntryScene .magneto-base {position:absolute;inset:0;overflow:hidden;}
+#magnetoEntryScene .magneto-piece {
+  position:absolute;left:0;top:0;margin:0;will-change:transform,opacity;transform-origin:50% 50%;
+}
+#magnetoEntryScene .magneto-piece>.card {
+  position:absolute!important;inset:0!important;box-sizing:border-box!important;width:100%!important;height:100%!important;
+  min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;
+  flex:none!important;margin:0!important;transform:none!important;visibility:visible!important;pointer-events:none!important;
+  opacity:1!important;overflow:hidden!important;transition:none!important;
+}
+#magnetoEntryScene .magneto-piece>.card .effect{display:none!important;}
+#magnetoEntryScene .magneto-target {z-index:200;filter:drop-shadow(0 0 8px #f5bbff) drop-shadow(0 0 18px #b639ff);}
+#magnetoEntryScene .magneto-target::before,
+#magnetoEntryScene .magneto-target::after {
+  content:"";position:absolute;inset:-8px;border-radius:17px;pointer-events:none;
+  border:2px solid #edb9ff;box-shadow:0 0 7px #fff,0 0 23px #ce48ff,inset 0 0 10px #d554ff;
+  animation:magneticPulse .42s ease-in-out infinite alternate;
+}
+#magnetoEntryScene .magneto-target::after {
+  inset:-16px -22px;border-radius:50%;border:2px solid #ff607a;box-shadow:0 0 12px #fa54b8;
+  transform:rotate(-24deg) scaleY(.48);animation:magneticOrbit .51s linear infinite;
+}
+#magnetoEntryScene .magneto-hero {z-index:220;filter:drop-shadow(0 0 10px #ff6681) drop-shadow(0 0 25px #c034ff);}
+#magnetoEntryScene .magneto-name {
+  position:absolute;left:50%;transform:translateX(-50%);margin:0;white-space:nowrap;
+  color:#fff0fa;font-size:clamp(17px,3.1vmin,27px);font-weight:900;letter-spacing:.12em;
+  text-shadow:0 0 4px #fff,0 0 12px #f355c5,0 0 24px #a72aff,-2px 2px #30043a;
+}
+#magnetoEntryScene .magneto-ring {
+  position:absolute;left:0;top:0;width:150px;height:76px;border-radius:50%;
+  border:3px solid #ffdcff;box-shadow:0 0 12px #ff44bc,0 0 26px #b455ff,inset 0 0 12px #d244ff;
+  transform-origin:center;pointer-events:none;opacity:0;z-index:240;will-change:transform,opacity;
+}
+#magnetoEntryScene .magneto-impact {
+  position:absolute;left:0;top:0;width:260px;height:170px;border-radius:50%;z-index:210;
+  background:radial-gradient(ellipse,#fff 0%,#ffd6edc0 12%,#ff4cac80 31%,#a22bff55 47%,transparent 72%);
+  opacity:0;mix-blend-mode:screen;will-change:transform,opacity;
+}
+#magnetoEntryScene .magneto-spark {
+  position:absolute;left:0;top:0;width:15px;height:3px;border-radius:4px;z-index:250;opacity:0;
+  background:linear-gradient(90deg,transparent,#ba6fff,#fff);
+  box-shadow:0 0 9px #e963ff;will-change:transform,opacity;
+}
+#magnetoEntryScene .magneto-trail {position:absolute;z-index:190;width:14px;height:14px;border-radius:50%;opacity:0;background:#ffaaf6;box-shadow:0 0 13px 4px #b941ff;will-change:transform,opacity;}
+@keyframes magneticPulse{from{opacity:.55;filter:brightness(.85)}to{opacity:1;filter:brightness(1.6)}}
+@keyframes magneticOrbit{from{transform:rotate(-24deg) scaleY(.45)}to{transform:rotate(156deg) scaleY(.45)}}
+@media (prefers-reduced-motion:reduce) {
+  #magnetoEntryScene .magneto-target::before,#magnetoEntryScene .magneto-target::after {animation:none;}
+}

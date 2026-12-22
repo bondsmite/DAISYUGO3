@@ -1,0 +1,6 @@
+/* The existing board stays visible. The panther is anchored to the played card. */
+.panther-entry{position:fixed;inset:0;z-index:1000041;isolation:isolate;overflow:hidden;background:rgba(5,7,18,.24);pointer-events:auto;touch-action:none;}
+.panther-animal{position:absolute;z-index:3;object-fit:contain;pointer-events:none;user-select:none;opacity:0;filter:drop-shadow(0 0 7px #c8d3ff8c) drop-shadow(0 4px 10px #090511d9);will-change:transform,opacity;}
+.panther-halo{position:absolute;z-index:1;border-radius:50%;pointer-events:none;background:radial-gradient(ellipse,#6055be54 0%,#4336a633 35%,#08071900 71%);will-change:opacity,transform;}
+.panther-card-ring{position:absolute;z-index:2;box-sizing:border-box;border:2px solid #b9abff;border-radius:10px;box-shadow:0 0 12px #9d7ffc,inset 0 0 9px #af86ff99;pointer-events:none;}
+.panther-status{position:absolute;z-index:4;right:12px;top:10px;padding:5px 12px;border-radius:6px;background:#101421d9;color:#f4edff;font-weight:750;font-size:clamp(13px,2.5vmin,20px);border:1px solid #c7b7fd6b;pointer-events:none;}

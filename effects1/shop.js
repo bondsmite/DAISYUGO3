@@ -13,6 +13,8 @@
   })();
   const activeKey = () => testMode ? TEST_KEY : KEY;
   const repairKey = () => activeKey()+'.grant.20261123-entry-repair';
+  const ob6ReleaseKey = () => activeKey()+'.grant.20261222-ob6-release';
+  const OB6_RELEASE_POINTS = 10;
   const $ = id => document.getElementById(id);
   const items = () => window.DAISHUGO_SHOP_ITEMS || [];
   function ledger() {
@@ -30,9 +32,10 @@
     const purchases = ledger().purchases;
     const loginPoints = loginTotal();
     const repairPoints = localStorage.getItem(repairKey()) === '1' ? 10 : 0;
-    const total = (testMode ? 9999 : earned.reduce((sum, t) => sum + t.rewardPoints, 0)) + loginPoints + repairPoints;
+    const ob6ReleasePoints = localStorage.getItem(ob6ReleaseKey()) === '1' ? OB6_RELEASE_POINTS : 0;
+    const total = (testMode ? 9999 : earned.reduce((sum, t) => sum + t.rewardPoints, 0)) + loginPoints + repairPoints + ob6ReleasePoints;
     const spent = purchases.reduce((sum, p) => sum + p.price, 0);
-    return { total, spent, balance: Math.max(0, total - spent), earned, purchases, testMode, loginPoints, repairPoints };
+    return { total, spent, balance: Math.max(0, total - spent), earned, purchases, testMode, loginPoints, repairPoints, ob6ReleasePoints };
   }
   function isUnlocked(name) {
     if (!items().some(item => item.cardName === name)) return true;
@@ -44,7 +47,7 @@
       document.querySelectorAll('[data-shop-balance]').forEach(el => el.textContent = state.balance.toLocaleString('ja-JP') + ' pt');
       if ($('shopSummary')) $('shopSummary').textContent = testMode
         ? `【テストモード】試験用 9,999 pt ／ 使用済み ${state.spent} pt（通常のポイント・購入履歴と別管理）`
-        : `称号 ${state.earned.length}個・ログイン ${state.loginPoints} pt・不具合修正のため ${state.repairPoints} pt ／ 累計 ${state.total} pt獲得 ／ 使用済み ${state.spent} pt`;
+        : `称号 ${state.earned.length}個・ログイン ${state.loginPoints} pt・不具合修正のため ${state.repairPoints} pt・OB6リリース記念 ${state.ob6ReleasePoints} pt ／ 累計 ${state.total} pt獲得 ／ 使用済み ${state.spent} pt`;
       document.querySelectorAll('[data-shop-balance]').forEach(el => {
         if (testMode) el.title = 'テスト用のポイントです。通常残高には反映されません。';
       });
@@ -121,13 +124,14 @@
     }
     return total;
   }
-  function showLoginBonus(daily, repair){
+  function showLoginBonus(daily, repair, ob6Release){
     document.getElementById('dailyLoginBonus')?.remove();
     const el=document.createElement('div');el.id='dailyLoginBonus';el.setAttribute('role','status');
     const message=[];
-    if(repair)message.push('不具合修正のため<br><strong>ショップポイント10Pt獲得</strong>');
-    if(daily)message.push('ログインボーナス<br><strong>ショップポイント1Pt獲得</strong>');
-    el.innerHTML='<div class="login-bonus-rays"></div><div class="login-bonus-message">'+message.join('<br>')+'</div>';
+    if(ob6Release)message.push('<div class="login-bonus-item ob6-bonus">OB6リリース記念<br><strong>ショップポイント10Pt獲得</strong></div>');
+    if(repair)message.push('<div class="login-bonus-item">不具合修正のため<br><strong>ショップポイント10Pt獲得</strong></div>');
+    if(daily)message.push('<div class="login-bonus-item">ログインボーナス<br><strong>ショップポイント1Pt獲得</strong></div>');
+    el.innerHTML='<div class="login-bonus-rays"></div><div class="login-bonus-message">'+message.join('')+'</div>';
     for(let i=0;i<24;i++){const star=document.createElement('i');star.textContent='✦';star.style.cssText=`--angle:${i*15}deg;--delay:${(i%5)*.12}s;--distance:${90+(i%4)*28}px`;el.appendChild(star);}
     document.body.appendChild(el);setTimeout(()=>el.remove(),3800);
   }
@@ -136,10 +140,14 @@
       const key=loginPrefix()+japanDay(now);
       const daily=localStorage.getItem(key)!=='1';
       const repair=localStorage.getItem(repairKey())!=='1';
-      if(!daily && !repair)return false;
+      const ob6Release=localStorage.getItem(ob6ReleaseKey())!=='1';
+      if(!daily && !repair && !ob6Release)return false;
       if(daily)localStorage.setItem(key,'1');
       if(repair)localStorage.setItem(repairKey(),'1');
-      refresh();showLoginBonus(daily,repair);return true;
+      // A single durable, version-specific entitlement, not an additive running balance.
+      // Concurrent tabs and repeat logins can never add a second 10Pt marker.
+      if(ob6Release)localStorage.setItem(ob6ReleaseKey(),'1');
+      refresh();showLoginBonus(daily,repair,ob6Release);return true;
     };
     try{return await (navigator.locks?navigator.locks.request('daishugo-daily-login',commit):commit());}
     catch(_){return false;}

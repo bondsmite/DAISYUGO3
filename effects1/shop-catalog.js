@@ -6,3 +6,5 @@ window.DAISHUGO_SHOP_ITEMS.push(
 );
 
 window.DAISHUGO_SHOP_ITEMS.push({"id": "shiki", "cardName": "シキ", "price": 10},{"id": "joker", "cardName": "ジョーカー", "price": 10},{"id": "libra", "cardName": "リブラ", "price": 10});
+
+window.DAISHUGO_SHOP_ITEMS.push({"id": "doctor-strange", "cardName": "ドクターストレンジ", "price": 10},{"id": "scarlet-witch", "cardName": "スカーレットウィッチ", "price": 10},{"id": "thanos", "cardName": "サノス", "price": 10});
