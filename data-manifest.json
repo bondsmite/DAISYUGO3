@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": "86073e4d481e06ecbc5ab597957fe7537416392dd448bafa38bc386c8c438e2b",
+  "revision": "28a60065a1cad04cd805c70e9aa2990998ba4480d86eb296be5a4719acbd2664",
   "files": [
     {
       "path": "effects1/allmight-effect.css",
@@ -33,9 +33,19 @@
       "sha256": "37dc7748df44ea5c847ec0a0f80009d3a58d44dafa58cbb1f9bf0259274f64be"
     },
     {
+      "path": "effects1/bocchi-entry.css",
+      "size": 334,
+      "sha256": "42638fdd199034514015e44a035edfbf007c86217b517477c21454f9865f3be5"
+    },
+    {
+      "path": "effects1/bocchi-entry.js",
+      "size": 1689,
+      "sha256": "a1e64a5bf62df69464ea725b8b1036382d5458bdbed2e95f68f54c88131b5908"
+    },
+    {
       "path": "effects1/card-catalog.js",
-      "size": 78755,
-      "sha256": "000c786052084c6425f275bcff9d3e84a4fdd738e320feca21cc6bc98159485e"
+      "size": 78782,
+      "sha256": "86c56544d5e93fc5f84dd6d39369a6b9a594a96031aaf8fe93efc5233c29bc66"
     },
     {
       "path": "effects1/conan.css",
@@ -74,8 +84,8 @@
     },
     {
       "path": "effects1/game-engine.js",
-      "size": 376759,
-      "sha256": "0ac44ff6455e39932187fe5586df1da626e2afa10c581f5f0928f73cf7113f0d"
+      "size": 380307,
+      "sha256": "1eb772242a8d2418e84bce52a5b5d2d9e2d7e05f7ec72d726c3aa4d50b0601c6"
     },
     {
       "path": "effects1/gas-entry.css",
@@ -179,8 +189,8 @@
     },
     {
       "path": "effects1/online-adapter.js",
-      "size": 26210,
-      "sha256": "ace4926ff0d320c63fa41d1240a87477f879d881af50ae18ba1e6634fdecd789"
+      "size": 26413,
+      "sha256": "d4e260050797fac1bac79d2f25e8dc04ae7257fba11dedd0d478fe33b84243dc"
     },
     {
       "path": "effects1/online-animations.js",
@@ -204,8 +214,8 @@
     },
     {
       "path": "effects1/reliable-audio.js",
-      "size": 9311,
-      "sha256": "7526b97bfa24c5de4f0fd38508a79f89b0ff890fca512e278683cfc0fba6ad8d"
+      "size": 9358,
+      "sha256": "286bcdaf45fce21a76522fb16937eed074e77e15aa8067f3eda62bcae2de1aaf"
     },
     {
       "path": "effects1/sailor-details.js",
@@ -456,6 +466,21 @@
       "path": "effects4/black-panther.png",
       "size": 2363764,
       "sha256": "b363bf80acd2f82b7d331ef34921dd1882fe0c4843a4cd0a59323a3a89a6f746"
+    },
+    {
+      "path": "effects4/bocchi-bgm.mp3",
+      "size": 3976569,
+      "sha256": "1a5243c0a8979caf8da745fc53284b6d0cb7faf03a8e0342fb6c4d969be8aeae"
+    },
+    {
+      "path": "effects4/bocchi-entry.mp3",
+      "size": 67002,
+      "sha256": "3114879f581645bd196312ad0e9610a4fe894084b491c87ff2a0dcd9db7558d1"
+    },
+    {
+      "path": "effects4/bocchi-entry.webp",
+      "size": 76248,
+      "sha256": "adec4438a4e5f57253a717c7221bb509a6def2de35c0f2bb56f5e23f45892cdc"
     },
     {
       "path": "effects4/daset-audio.mp3",
@@ -754,8 +779,8 @@
     },
     {
       "path": "index.html",
-      "size": 55886,
-      "sha256": "c01a0d35ff7df4729d5ff0c2515488a7e89c25395f69a8d9b890282ea68a06b9"
+      "size": 56027,
+      "sha256": "71a9866504e688fe8ddd88c62be745b2bf689167e4e895a22ef93f22f4ab6c03"
     },
     {
       "path": "manifest.webmanifest",
@@ -764,13 +789,13 @@
     },
     {
       "path": "online-mode-4.html",
-      "size": 53959,
-      "sha256": "6e810cd2d1989a0643af9921be4bc3eb517b028dc82a566534e3284e19a43c6a"
+      "size": 54101,
+      "sha256": "38e6e0d217886cad7318bfcf50019f59948526d8895cee1fa71e692260718c06"
     },
     {
       "path": "online-mode.html",
-      "size": 53630,
-      "sha256": "a0dab7267dfc11d0f515be7268cbc50b1b9b9c6c6843a1faeb71dda12441bc78"
+      "size": 53772,
+      "sha256": "9051c7f850bdb80d0278b442964c93f5504a802a500a3859000d6c6a2a2a02a1"
     },
     {
       "path": "pwa/app-icon-180.png",

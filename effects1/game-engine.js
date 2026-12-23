@@ -542,6 +542,7 @@ function newGame() {
   clearMagnetoEntry();
   clearInfinityEntry(false);
   clearPantherEntry(false);
+  clearBocchiEntry(false);
   stopDeckBuilderBgm(true,false);
   clearShikiScene();
   locked=false;
@@ -840,9 +841,12 @@ function activeNumberChange(c) {
     .reduce((best,x)=>!best||x.priority>best.priority||(x.priority===best.priority&&x.sequence>best.sequence)?x:best,null);
 }
 function expoActive(){return !!G && Number.isInteger(G.expoUntilRound) && G.turn<=G.expoUntilRound;}
+function expoAffects(c,value=fieldNumberWithoutExpo(c)){
+  return expoActive()&&c.kind==='follower'&&c.number!=='L'&&value>=4&&value<=7&&G.players.some(p=>p.hand.some(x=>x.id===c.id));
+}
 function fieldNumber(c) {
   const value=fieldNumberWithoutExpo(c);
-  return expoActive()&&c.kind==='follower'&&c.number!=='L'&&value>=4&&value<=7?1:value;
+  return expoAffects(c,value)?1:value;
 }
 function fieldNumberWithoutExpo(c) {
  if(c.number==='L')return activeNumberChange(c)?.value ?? Math.max(1,8+(c.goblinNumberDelta||0));
@@ -946,10 +950,11 @@ function canPlayBase(c, p, candidateTop=null) {
   return false;
 }
 function render() {
-  if(!G){clearMagnetoEntry();clearInfinityEntry(false);clearPantherEntry(false);}
+  if(!G){clearMagnetoEntry();clearInfinityEntry(false);clearPantherEntry(false);clearBocchiEntry(false);}
   syncShikiPresentation();
   syncLibraPresentation();
   if(G?.winner)doomReview();
+  syncBocchiEntry();
   syncGameBgmToDecks();
   if (!G) return;
   syncFollowerVoices();
@@ -2043,7 +2048,7 @@ function playCard() {
     (locked || G?.initialLeadPending || window.DAISHUGO_ONLINE_ADAPTER?.busy)
   )
     return;
-  if (!G || G.winner || G.pendingExcelChoice || G.pendingSpellAnnouncement || G.pendingMagnetoEntry || G.pendingInfinityEntry || G.pendingPantherEntry) return;
+  if (!G || G.winner || G.pendingExcelChoice || G.pendingSpellAnnouncement || G.pendingMagnetoEntry || G.pendingInfinityEntry || G.pendingPantherEntry || G.pendingBocchiEntry) return;
   if (sunrakuState) {
     document.getElementById("notice").textContent =
       "サンラクの効果処理中です。選択を完了してください。";
@@ -3680,7 +3685,7 @@ function playAllMightEffectSound() {
   }
 }
 function doPlay(pi, idx, spellId = null, effectPlay = false) {
-  if(G.pendingSpellAnnouncement||G.pendingMagnetoEntry||G.pendingInfinityEntry||G.pendingPantherEntry)return false;
+  if(G.pendingSpellAnnouncement||G.pendingMagnetoEntry||G.pendingInfinityEntry||G.pendingPantherEntry||G.pendingBocchiEntry)return false;
   const announcingPlayer=G.players[pi], announcingCard=announcingPlayer?.hand[idx];
   const announcingSpell=announcingPlayer?.hand.find(x=>x.id===spellId);
   if(!announcingCard)return false;
@@ -3874,7 +3879,7 @@ function doPlay(pi, idx, spellId = null, effectPlay = false) {
   }
   if(spell?.name==='20世紀博'){
     G.expoUntilRound=G.turn+1;
-    log('20世紀博：次の場が流れた後の番が終わるまで、全員の数字4〜7のフォロワーは数字1になります（Lを除く）。');
+    log('20世紀博：次の場が流れた後の番が終わるまで、全員の手札にある数字4〜7のフォロワーは数字1になります（場・山札・墓地・Lを除く）。');
   }
   delete c.magnetoPrepared;
   p.followersPlayedRound=G.turn;
@@ -3960,9 +3965,11 @@ function doPlay(pi, idx, spellId = null, effectPlay = false) {
       c.cost +
       "）を出しました。",
   );
-  if(p.strangeCharges && c.number!=='L' && Number(DATA.catalog.find(x=>x.name===c.name)?.cost??c.cost)<=2){
-    const charges=p.strangeCharges;delete p.strangeCharges;
-    if(String(c.effect).includes('ファンファーレ：'))(G.strangeRepeatQueue ||= []).push({owner:pi,card:{...c},remaining:charges,below:allMightBelow?{...allMightBelow}:null});
+  // Only the first eligible follower played in the next round consumes the grant.
+  if(p.strangeRound===G.turn && c.number!=='L' && Number(DATA.catalog.find(x=>x.name===c.name)?.cost??c.cost)<=2){
+    delete p.strangeRound;
+    if(String(c.effect).includes('ファンファーレ：'))
+      (G.strangeRepeatQueue ||= []).push({owner:pi,card:{...c},remaining:1,below:allMightBelow?{...allMightBelow}:null});
   }
   if(spell&&infinityStoneNames.includes(spell.name)){
     queueStoneEntry(pi,spell,c,{allMightBelow,allMightFlowTrigger,buttercupFreeCostAtPlay});return true;
@@ -4557,7 +4564,7 @@ function pass() {
   } else afterAction(activeHumanSeat());
 }
 function doPass(pi) {
-  if(G.pendingMagnetoEntry||G.pendingInfinityEntry||G.pendingPantherEntry)return false;
+  if(G.pendingMagnetoEntry||G.pendingInfinityEntry||G.pendingPantherEntry||G.pendingBocchiEntry)return false;
   let p = G.players[pi];
   if(p.human && G.field.length && G.players.some(x=>x.doomAI) && doomPower(G.field.at(-1).card)>=6){const stats=doomStats(p);stats.highPass=(stats.highPass||0)+1;}
   p.passed = true;
@@ -4575,6 +4582,7 @@ function doPass(pi) {
   return false;
 }
 function flow(flowPlayer) {
+  if(G.pendingBocchiEntry)return;
   const fairy=G.field.some(e=>e.player===flowPlayer && e.card.name==='ティンカーベル');
   const top=G.field.at(-1);
   const homura=top && top.player===flowPlayer && top.card.name==='暁美ほむら' && !top.card.homuraFlowDecided && !top.card.avaReturn ? top : null;
@@ -4583,7 +4591,7 @@ function flow(flowPlayer) {
   if(G.field.length===1&&top?.card.name==='後藤ひとり'&&!top.card.bocchiFlowResolved){
     const p=G.players[top.player],count=Math.min(3,p.hand.length);
     top.card.bocchiFlowResolved=true;
-    if(count){beginExcelChoice({actor:top.player,owner:top.player,source:top.card.name,stage:'bocchiFlowDestroy',ids:p.hand.map(x=>x.id),min:count,max:count,flowPlayer,fieldCardId:top.card.id});return;}
+    if(count){queueBocchiEntry(top,flowPlayer);return;}
   }
   if(top?.card.name==="雪ミク"&&top.player===flowPlayer)addTitleProgress(flowPlayer,"snow_miku_flow");
   collectEffectResults();
@@ -4688,6 +4696,7 @@ function flow(flowPlayer) {
   for(let i=0;i<G.players.length&&G.players[G.current].passed;i++)G.current=nextTurnSeat(G.current);
   G.lead = G.current;
   G.turn++;
+  for(const p of G.players)if(Number.isInteger(p.strangeRound)&&p.strangeRound<G.turn)delete p.strangeRound;
   if(Number.isInteger(G.expoUntilRound)&&G.turn>G.expoUntilRound){delete G.expoUntilRound;log('20世紀博：数字変更効果が終了しました。');}
   if(G.players.every(p=>p.passed)){log("全員が強制パスのため、もう一度場を流します。");flow(flowPlayer);return;}
   // A flow already assigned the first seat of the new round. The result
@@ -6230,7 +6239,7 @@ function showFieldStatus() {
     );
   if (G.pendingGodzilla) effects.push("ゴジラ：効果処理待ち");
   for(const swap of G.scarletSwaps||[])effects.push('スカーレットウィッチ：数字'+swap.a+'と'+swap.b+'の強さを入れ替え（残り'+swap.remaining+'回）');
-  if(expoActive())effects.push('20世紀博：数字4〜7→1（場流しあと'+(G.expoUntilRound-G.turn+1)+'回）');
+  if(expoActive())effects.push('20世紀博：全員の手札の数字4〜7→1（場流しあと'+(G.expoUntilRound-G.turn+1)+'回）');
   if(G.spaceStoneRound===G.turn)effects.push('スペースストーン：各プレイヤーの出札は1枚まで');
   if (G.pendingHulk) effects.push("ハルク：効果処理待ち");
   if (G.pendingAruru) effects.push("アルル：効果処理待ち");
@@ -6259,7 +6268,7 @@ function showFieldStatus() {
     own.push(p.activated ? "アクティベイト使用済み" : "アクティベイト未使用");
     if(p.sailorMoonGranted)own.push("セーラームーン：自分の霊種族による手札・山札の破壊1枚につき1ドロー（重複なし）");
     if (G.gabrielBuffOwner === i) own.push("ガブリエルの数字上昇効果の対象");
-    if(p.strangeCharges)own.push('ドクターストレンジ：次の対象のファンファーレ再発動待機');
+    if(Number.isInteger(p.strangeRound))own.push('ドクターストレンジ：'+(p.strangeRound===G.turn?'この番':'次の番')+'の最初の対象フォロワーのファンファーレ再発動待機');
     if(p.powerStoneRound===G.turn)own.push('パワーストーン：手札のサノスを強化中');
     if (G.newWordBuffOwner === i) own.push("ニューワードの数字上昇効果の対象");
     if (G.makimaActive) own.push("マキマの種族別数字変動が適用");
@@ -6331,6 +6340,7 @@ document.getElementById("returnMenuBtn").addEventListener("click", () => {
   clearMagnetoEntry();
   clearInfinityEntry(false);
   clearPantherEntry(false);
+  clearBocchiEntry(false);
   stopDeckBuilderBgm(true,false);
   clearShikiScene();
   resetMatchOutcome();
@@ -7752,7 +7762,7 @@ function modifierDetails(c){
  if(c.avaBlessedByAva||c.avaReturn)add('アヴァ','場が流れた時に手札に戻す効果');
  if(c.homuraReturn)add('暁美ほむら','場が流れた時に手札に戻す効果');
  const cost=effectiveCost(c,G.players[owner]);if(Number.isFinite(c.oilReservedCost))add('油屋','コスト '+cost);else if(cost!==Number(c.cost)&&!libraBonus(c,'cost'))add(c.name,'条件成立によりコスト '+cost);
- if(expoActive()&&c.kind==='follower'&&c.number!=='L'&&fieldNumberWithoutExpo(c)>=4)add('20世紀博','数字を1に変更（残り'+(G.expoUntilRound-G.turn+1)+'回の場流し）');
+ if(expoAffects(c))add('20世紀博','数字を1に変更（残り'+(G.expoUntilRound-G.turn+1)+'回の場流し）');
  const changes=[];
  const numberChanged=c.kind==='follower' && String(base.number)!==String(currentNumberLabel(c));
  const bpChanged=c.kind==='follower' && Number(base.bp||0)!==effectiveBP(c);
@@ -8137,7 +8147,7 @@ function resolveDecemberFanfare(pi,c){
       G.field=G.field.filter(e=>!returned.includes(e));log('マグニートー：コスト0のフォロワー'+returned.length+'枚をコスト3に変更して持ち主の山札の下へ戻しました。');return true;
     }
     case 'ブラックパンサー':doubleDecemberBP(c,'blackPantherBoost');log('ブラックパンサー：自身のBPを2倍にしました。');return true;
-    case 'ドクターストレンジ':p.strangeCharges=(p.strangeCharges||0)+1;log('ドクターストレンジ：次の対象フォロワーのファンファーレを2回発動します。');return true;
+    case 'ドクターストレンジ':p.strangeRound=G.turn+1;log('ドクターストレンジ：次の番に最初に出す元コスト2以下のフォロワー（Lを除く）のファンファーレを2回発動します。');return true;
     case 'スカーレットウィッチ':
       if(p.deck.length)beginExcelChoice({actor:pi,owner:pi,source:c.name,stage:'scarletNumbers',ids:['1','2','3','4','5','6','7'],min:2,max:2});
       return true;
@@ -8353,4 +8363,66 @@ function finishPantherEntry(id){
   if(entry)continueFollowerPlay(e.owner,entry.card,{...e.continuation,pantherShown:true});
   afterAction(e.owner);notifyGameChanged();
   return true;
+}
+
+
+// OB6 update: Bocchi's lone-field destruction waits for the committed five-second cut-in.
+const BOCCHI_ENTRY_MS=5000, BOCCHI_BGM_MS=233718;
+let bocchiTimer=null,bocchiTimerId=null,lastBocchiBgmId=null;
+function clearBocchiEntry(resume=true){
+  if(bocchiTimer!==null)clearTimeout(bocchiTimer);
+  bocchiTimer=null;bocchiTimerId=null;
+  window.stopBocchiVisual?.(resume);
+}
+function queueBocchiEntry(top,flowPlayer){
+  const serial=G.bocchiEntrySerial=(G.bocchiEntrySerial||0)+1;
+  G.pendingBocchiEntry={id:String(G.matchId)+':bocchi:'+serial,owner:top.player,driver:activeHumanSeat(),flowPlayer,cardId:top.card.id,duration:BOCCHI_ENTRY_MS,endsAt:Date.now()+BOCCHI_ENTRY_MS};
+  locked=true;G.actionLocked=true;selected=selectedSpell=previewHandId=null;
+  closeCardZoom();
+  log('後藤ひとり：手札破壊効果発動前に5秒間試合を停止します。');
+  render();
+}
+function syncBocchiBgm(){
+  const e=G?.bocchiBgmEvent;
+  if(!e||G.winner||lastBocchiBgmId===e.id)return;
+  lastBocchiBgmId=e.id;
+  const elapsed=Math.max(0,Date.now()-e.startedAt);
+  if(elapsed>=BOCCHI_BGM_MS)return;
+  try{startCharacterBgm('./effects4/bocchi-bgm.mp3',{resumeAt:elapsed/1000});}catch(error){console.warn('Bocchi BGM:',error);}
+}
+function syncBocchiEntry(){
+  const e=G?.pendingBocchiEntry;
+  if(!e||G.winner){
+    // On scene completion, the new character BGM replaces the previous one.
+    clearBocchiEntry(!G?.winner&&(!G?.bocchiBgmEvent||lastBocchiBgmId===G.bocchiBgmEvent.id));
+    syncBocchiBgm();return;
+  }
+  try{window.syncBocchiVisual?.(e);}catch(error){console.warn('Bocchi visual:',error);window.stopBocchiVisual?.(true);}
+  if(bocchiTimerId===e.id)return;
+  if(bocchiTimer!==null)clearTimeout(bocchiTimer);
+  bocchiTimerId=e.id;
+  const finish=()=>{
+    bocchiTimer=null;
+    if(G?.pendingBocchiEntry?.id!==e.id||G.winner){clearBocchiEntry(false);return;}
+    if(onlineMode&&activeHumanSeat()!==e.driver)return;
+    if(!finishBocchiEntry(e.id))bocchiTimer=setTimeout(finish,80);
+  };
+  bocchiTimer=setTimeout(finish,Math.max(0,Math.min(e.duration,e.endsAt-Date.now())));
+}
+function finishBocchiEntry(id){
+  const e=G?.pendingBocchiEntry;
+  if(!e||e.id!==id||G.winner||Date.now()<e.endsAt)return false;
+  if(onlineMode&&(activeHumanSeat()!==e.driver||!canOperateEffect(e.driver)||!window.DAISHUGO_ONLINE_ADAPTER?.hasCommittedBocchiEntry?.(id)))return false;
+  const top=G.field.at(-1),p=G.players[e.owner];
+  const valid=G.field.length===1&&top?.card.id===e.cardId&&top.card.name==='後藤ひとり'&&top.player===e.owner;
+  delete G.pendingBocchiEntry;clearBocchiEntry(!valid);locked=false;G.actionLocked=false;
+  const count=valid?Math.min(3,p.hand.length):0;
+  if(count){
+    G.bocchiBgmEvent={id:e.id,startedAt:Date.now()};
+    syncBocchiBgm();
+    beginExcelChoice({actor:e.owner,owner:e.owner,source:top.card.name,stage:'bocchiFlowDestroy',ids:p.hand.map(x=>x.id),min:count,max:count,flowPlayer:e.flowPlayer,fieldCardId:e.cardId});
+  }else flow(e.flowPlayer);
+  render();
+  if(isCpuTurn()&&!hasPendingEffect())cpuLoop();
+  notifyGameChanged();return true;
 }
