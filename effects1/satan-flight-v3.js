@@ -9,7 +9,7 @@ function syncSatanEntry(){
  if(!event||satanScene)return;
  const layer=document.createElement('div');layer.id='satanEntry';layer.dataset.version=SATAN_FLIGHT_REVISION;
  layer.style.cssText='position:fixed;inset:0;z-index:1000040;pointer-events:auto;overflow:hidden;background:radial-gradient(ellipse,#3a003544,#080010aa)';
- const title=document.createElement('div');title.textContent='サタン — 悪魔の変化';title.style.cssText='position:absolute;top:8%;width:100%;text-align:center;font-size:26px;color:#ffb1ff;text-shadow:0 0 20px #f0f';layer.append(title);document.body.append(layer);
+ document.body.append(layer);
  // Convert screen coordinates to the rotated body's local coordinate space.
  const rect=el=>{const r=el?.getBoundingClientRect();if(!r)return null;if(matchMedia('(pointer:coarse) and (orientation:portrait)').matches)return {x:r.y,y:innerWidth-r.right,width:r.height,height:r.width};return r;};
  const from=rect(document.querySelector('#field [data-id="'+event.cardId+'"]'))||rect(document.getElementById('field'));

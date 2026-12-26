@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": "96715f9ab0749d9c75c5caff33ef300abfa95cde1b18529423454210c0f2b870",
+  "revision": "a069dd7636fad5640536aaa5e9821f63680317075d7a62f2ef9f8da1f92d5a71",
   "files": [
     {
       "path": "effects1/allmight-effect.css",
@@ -44,8 +44,8 @@
     },
     {
       "path": "effects1/card-catalog.js",
-      "size": 78782,
-      "sha256": "86c56544d5e93fc5f84dd6d39369a6b9a594a96031aaf8fe93efc5233c29bc66"
+      "size": 78814,
+      "sha256": "4cfc34bb448ad9cb06d2eead7106bb6f05d3038f977d245fda4e70df8ed245ae"
     },
     {
       "path": "effects1/conan.css",
@@ -94,8 +94,8 @@
     },
     {
       "path": "effects1/game-engine.js",
-      "size": 383072,
-      "sha256": "d2ebcc7d1a417b26eb7ffe6bb312a60f834a3d554d16f9956a5c62e87696be32"
+      "size": 386873,
+      "sha256": "da8701614d3669c0c4aace48221d932071be8c6decae851c1843cf36d7ef4ba4"
     },
     {
       "path": "effects1/gas-entry.css",
@@ -188,6 +188,16 @@
       "sha256": "1e3aba9e513842af8cd2c72bb5bb5d79323d4d17dbba84476a2bd8010bdaa887"
     },
     {
+      "path": "effects1/marvel-entry.css",
+      "size": 5791,
+      "sha256": "d2255021e4aa7ff6f0e6d50d1cbcc7284b504ca9a7fa79feb2330557ceda20d9"
+    },
+    {
+      "path": "effects1/marvel-entry.js",
+      "size": 9919,
+      "sha256": "f1e4f949ad471aa5d03b7e50efe1c8a115be19f19c321738e63c75244384a719"
+    },
+    {
       "path": "effects1/naruhodo-effect.css",
       "size": 633,
       "sha256": "7799cca9599a1c545a345d4d397dce8345747a95cd0e8104a2f4c05a48a1c45c"
@@ -199,8 +209,8 @@
     },
     {
       "path": "effects1/online-adapter.js",
-      "size": 26616,
-      "sha256": "4aaf34e295eff6fec52a6687a235036f44b4631bf442cdf4a5621d682966f6b9"
+      "size": 26814,
+      "sha256": "2a6182ed886fb93c9f57d9dea88a2d6298bb94060db528bd418c689e18f11a8e"
     },
     {
       "path": "effects1/online-animations.js",
@@ -224,8 +234,8 @@
     },
     {
       "path": "effects1/reliable-audio.js",
-      "size": 9378,
-      "sha256": "215e365222022e57887807055f37dd64126df5d4570279eefc240559e39190a6"
+      "size": 9424,
+      "sha256": "801f48fac405d795ce56be5a438a1abcb07c84e7050154c80e58e8693d390e34"
     },
     {
       "path": "effects1/sailor-details.js",
@@ -249,8 +259,8 @@
     },
     {
       "path": "effects1/satan-flight-v3.js",
-      "size": 1458793,
-      "sha256": "8bb05bc1af7424b052fbe95940aba298a1520deb660daaa4dd6b7b166e587f30"
+      "size": 1458550,
+      "sha256": "d1f69b6bfdc5af1d135b8914fe743edea300512a1bed281311923f84655a41af"
     },
     {
       "path": "effects1/save-transfer.css",
@@ -538,6 +548,16 @@
       "sha256": "106019041c97e4ffb7a87dafc3fbc743183ebd30a768513ef3ad3944db918cb9"
     },
     {
+      "path": "effects4/goblin-pumpkin.png",
+      "size": 1795029,
+      "sha256": "3a9207b9a4123dabb1829ab1b54611c16533f4c990aa02325236c57bf41d4584"
+    },
+    {
+      "path": "effects4/green-goblin-entry.mp3",
+      "size": 35248,
+      "sha256": "6200738a386bec0bce2c6ea8166e7d6b53649432dcd1a1d51e00c874364b8ad7"
+    },
+    {
       "path": "effects4/hinokami-fire.jpg",
       "size": 226977,
       "sha256": "6d23677f4c1c099a91fcd16d6b6d9dd494dbf5d60df00a8e61b4861c6c6f79e2"
@@ -566,6 +586,16 @@
       "path": "effects4/hulk-smash.mp3",
       "size": 41776,
       "sha256": "f23e606f1207f7f56474ef0a9a475b97ef388fe1c921a0e5806bc51c3cb269e9"
+    },
+    {
+      "path": "effects4/iron-man-entry.mp3",
+      "size": 45906,
+      "sha256": "80f5a6c0fcff86f627491287608a88f2aa37bac390d1178b1ae041330cc65419"
+    },
+    {
+      "path": "effects4/iron-man-gauntlet.png",
+      "size": 1462594,
+      "sha256": "c4cf9d14b409a8415842eca2d7a404a72c6f675cc29c80f1a7b1df02dcd8b580"
     },
     {
       "path": "effects4/kogoro-sleeping.jpg",
@@ -799,8 +829,8 @@
     },
     {
       "path": "index.html",
-      "size": 56167,
-      "sha256": "dd90b30c88fff88a7dcc8eab632a11949e205cf5987df52160b05cea882e82df"
+      "size": 56307,
+      "sha256": "c884c8517fcf6ce7dc15c62f2bb4ff4f982f161f2a6053c0d701a4e3a00b6539"
     },
     {
       "path": "manifest.webmanifest",
@@ -809,13 +839,13 @@
     },
     {
       "path": "online-mode-4.html",
-      "size": 54241,
-      "sha256": "e4d4725dd94d4ea63afb4fdc91113d19235900d5ccae6ef29c2ee7818235791e"
+      "size": 54381,
+      "sha256": "70500bd05569a00a9129676642230cfa5d6b2d0badaaa0ee7b33aaf971efbcb3"
     },
     {
       "path": "online-mode.html",
-      "size": 53912,
-      "sha256": "6e7912c2aa254bcd4aa515e6249b1e6698a9745afa40777c8109de33b704edc9"
+      "size": 54052,
+      "sha256": "6d7688451fb8127d9ae5228947677771aa1634e9f9e94d5b819d99eb498d1659"
     },
     {
       "path": "pwa/app-icon-180.png",

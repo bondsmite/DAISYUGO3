@@ -57,7 +57,7 @@
  const entryCues=[
    ...['saitama-punch.m4a','sailor-moon-voice.m4a','spiderman-entry.mp3','hulk-smash.mp3','doctor-doom-voice.mp3','gas-wish.mp3','kumagawa-voice.mp3','hoshino-ai-voice.mp3','lemon-chain.mp3','luxord-cards.mp3','light-yagami-plan.mp3','light-yagami-failed.mp3','madara-audio.mp3','sazae-voice.mp3','naruhodo-audio.mp3','madoka-entry.mp3',
        'nergigante-audio.mp3','tanjiro-hinokami.mp3','zenmai.mp3?v=2','tomodachi-voice.mp3',
-       'sano-inaiyona.mp3','rufus-entry.mp3','rufus-impact.mp3','daset-audio.mp3','thanos-snap.mp3','black-panther-entry.mp3','bocchi-entry.mp3','frieren-entry.mp3']
+       'sano-inaiyona.mp3','rufus-entry.mp3','rufus-impact.mp3','daset-audio.mp3','thanos-snap.mp3','black-panther-entry.mp3','bocchi-entry.mp3','frieren-entry.mp3','iron-man-entry.mp3','green-goblin-entry.mp3']
        .map(name=>'./effects4/'+name),
    ...['captain-shield.mp3',
        'allmight-audio.mp3?v=2','ava-entry.m4a','surt-impact.mp3',

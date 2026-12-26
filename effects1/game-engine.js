@@ -543,6 +543,7 @@ function newGame() {
   clearInfinityEntry(false);
   clearPantherEntry(false);
   clearFrierenEntry();
+  clearMarvelEntry();
   clearBocchiEntry(false);
   stopDeckBuilderBgm(true,false);
   clearShikiScene();
@@ -951,7 +952,7 @@ function canPlayBase(c, p, candidateTop=null) {
   return false;
 }
 function render() {
-  if(!G){clearMagnetoEntry();clearInfinityEntry(false);clearPantherEntry(false);clearBocchiEntry(false);clearFrierenEntry();}
+  if(!G){clearMagnetoEntry();clearInfinityEntry(false);clearPantherEntry(false);clearBocchiEntry(false);clearFrierenEntry();clearMarvelEntry();}
   syncShikiPresentation();
   syncLibraPresentation();
   if(G?.winner)doomReview();
@@ -1222,6 +1223,7 @@ function render() {
   syncInfinityEntry();
   syncPantherEntry();
   syncFrierenEntry();
+  syncMarvelEntry();
   notifyGameChanged();
 }
 let selectedMadokaId = null;
@@ -2050,7 +2052,7 @@ function playCard() {
     (locked || G?.initialLeadPending || window.DAISHUGO_ONLINE_ADAPTER?.busy)
   )
     return;
-  if (!G || G.winner || G.pendingExcelChoice || G.pendingSpellAnnouncement || G.pendingMagnetoEntry || G.pendingInfinityEntry || G.pendingPantherEntry || G.pendingBocchiEntry || G.pendingFrierenEntry) return;
+  if (!G || G.winner || G.pendingExcelChoice || G.pendingSpellAnnouncement || G.pendingMagnetoEntry || G.pendingInfinityEntry || G.pendingPantherEntry || G.pendingBocchiEntry || G.pendingFrierenEntry || G.pendingMarvelEntry) return;
   if (sunrakuState) {
     document.getElementById("notice").textContent =
       "サンラクの効果処理中です。選択を完了してください。";
@@ -3687,7 +3689,7 @@ function playAllMightEffectSound() {
   }
 }
 function doPlay(pi, idx, spellId = null, effectPlay = false) {
-  if(G.pendingSpellAnnouncement||G.pendingMagnetoEntry||G.pendingInfinityEntry||G.pendingPantherEntry||G.pendingBocchiEntry||G.pendingFrierenEntry)return false;
+  if(G.pendingSpellAnnouncement||G.pendingMagnetoEntry||G.pendingInfinityEntry||G.pendingPantherEntry||G.pendingBocchiEntry||G.pendingFrierenEntry||G.pendingMarvelEntry)return false;
   const announcingPlayer=G.players[pi], announcingCard=announcingPlayer?.hand[idx];
   const announcingSpell=announcingPlayer?.hand.find(x=>x.id===spellId);
   if(!announcingCard)return false;
@@ -3978,13 +3980,16 @@ function doPlay(pi, idx, spellId = null, effectPlay = false) {
   }
   return continueFollowerPlay(pi,c,{allMightBelow,allMightFlowTrigger,buttercupFreeCostAtPlay});
 }
-function continueFollowerPlay(pi,c,{allMightBelow,allMightFlowTrigger,buttercupFreeCostAtPlay,pantherShown,frierenShown}={}){
+function continueFollowerPlay(pi,c,{allMightBelow,allMightFlowTrigger,buttercupFreeCostAtPlay,pantherShown,frierenShown,marvelShown}={}){
   const p=G.players[pi];
   if(c.name==='ブラックパンサー'&&!pantherShown){
     queuePantherEntry(pi,c,{allMightBelow,allMightFlowTrigger,buttercupFreeCostAtPlay});return true;
   }
   if(c.name==='フリーレン'&&!frierenShown){
     queueFrierenEntry(pi,c,{allMightBelow,allMightFlowTrigger,buttercupFreeCostAtPlay});return true;
+  }
+  if((c.name==='アイアンマン'||c.name==='グリーンゴブリン')&&!marvelShown){
+    queueMarvelEntry(pi,c,{allMightBelow,allMightFlowTrigger,buttercupFreeCostAtPlay});return true;
   }
   beginFollowerEffect(pi,c);
   if (
@@ -4569,7 +4574,7 @@ function pass() {
   } else afterAction(activeHumanSeat());
 }
 function doPass(pi) {
-  if(G.pendingMagnetoEntry||G.pendingInfinityEntry||G.pendingPantherEntry||G.pendingBocchiEntry||G.pendingFrierenEntry)return false;
+  if(G.pendingMagnetoEntry||G.pendingInfinityEntry||G.pendingPantherEntry||G.pendingBocchiEntry||G.pendingFrierenEntry||G.pendingMarvelEntry)return false;
   let p = G.players[pi];
   if(p.human && G.field.length && G.players.some(x=>x.doomAI) && doomPower(G.field.at(-1).card)>=6){const stats=doomStats(p);stats.highPass=(stats.highPass||0)+1;}
   p.passed = true;
@@ -4587,7 +4592,7 @@ function doPass(pi) {
   return false;
 }
 function flow(flowPlayer) {
-  if(G.pendingBocchiEntry||G.pendingFrierenEntry)return;
+  if(G.pendingBocchiEntry||G.pendingFrierenEntry||G.pendingMarvelEntry)return;
   const fairy=G.field.some(e=>e.player===flowPlayer && e.card.name==='ティンカーベル');
   const top=G.field.at(-1);
   const homura=top && top.player===flowPlayer && top.card.name==='暁美ほむら' && !top.card.homuraFlowDecided && !top.card.avaReturn ? top : null;
@@ -6346,6 +6351,7 @@ document.getElementById("returnMenuBtn").addEventListener("click", () => {
   clearInfinityEntry(false);
   clearPantherEntry(false);
   clearFrierenEntry();
+  clearMarvelEntry();
   clearBocchiEntry(false);
   stopDeckBuilderBgm(true,false);
   clearShikiScene();
@@ -8142,8 +8148,12 @@ function resolveDecemberFanfare(pi,c){
     case 'ブルースバナー':return true;
     case 'アイアンマン':choose('ironMan',p.hand.filter(x=>x.kind==='follower'&&x.tribe==='英種族'),2);return true;
     case 'フリーレン':choose('frierenDestroy',p.hand.filter(x=>x.kind==='follower'&&x.tribe==='英種族'),1);return true;
-    case 'グリーンゴブリン':
-      G.players.forEach((op,seat)=>{if(seat===pi)return;const cards=shuffle(op.hand.filter(x=>x.kind==='follower')).slice(0,2);cards.forEach(x=>x.goblinNumberDelta=(x.goblinNumberDelta||0)-1);if(cards.length)log('グリーンゴブリン：'+op.name+'の手札のフォロワー'+cards.length+'枚の数字を-1しました。');});return true;
+    case 'グリーンゴブリン':{
+      // Use precisely the cards that received the bombs. A repeated fanfare draws a new set.
+      const targets=Array.isArray(c.goblinEntryTargets)?c.goblinEntryTargets:chooseGoblinTargets(pi);
+      delete c.goblinEntryTargets;
+      applyGoblinTargets(pi,targets);return true;
+    }
     case 'ドラえもん':choose('search',p.deck.filter(x=>x.kind==='spell'),1);return true;
     case 'マグニートー':{
       const at=G.field.findIndex(e=>e.card.id===c.id),below=G.field[at-1];
@@ -8475,5 +8485,74 @@ function finishFrierenEntry(id){
   const entry=G.field.find(x=>x.player===e.owner&&x.card.id===e.cardId&&x.card.name==='フリーレン');
   delete G.pendingFrierenEntry;clearFrierenEntry();locked=false;G.actionLocked=false;
   if(entry)continueFollowerPlay(e.owner,entry.card,{...e.continuation,frierenShown:true});
+  afterAction(e.owner);notifyGameChanged();return true;
+}
+
+
+// OB6: the entry phase commits one shared target list before any visuals or card effects.
+// The audio assets are unmodified: Iron Man MP3 1.880816s; Goblin MP3 1.436735s.
+const IRON_ENTRY_MS=1881,GOBLIN_ENTRY_MS=3000,GOBLIN_CUE_MS=1437;
+let marvelTimer=null,marvelTimerId=null;
+function chooseGoblinTargets(pi){
+  const targets=[];
+  G.players.forEach((op,seat)=>{
+    if(seat===pi)return;
+    const cards=shuffle(op.hand.filter(x=>x.kind==='follower'&&x.number!=='L')).slice(0,2);
+    for(const card of cards)targets.push({seat,id:card.id});
+  });
+  return targets;
+}
+function applyGoblinTargets(pi,targets){
+  for(let seat=0;seat<G.players.length;seat++){
+    if(seat===pi)continue;
+    const op=G.players[seat],ids=new Set(targets.filter(t=>t.seat===seat).map(t=>t.id));
+    const cards=op.hand.filter(x=>ids.has(x.id)&&x.kind==='follower'&&x.number!=='L').slice(0,2);
+    for(const card of cards)card.goblinNumberDelta=(card.goblinNumberDelta||0)-1;
+    if(cards.length)log('グリーンゴブリン：'+op.name+'の手札のフォロワー'+cards.length+'枚の数字を-1しました。');
+  }
+}
+function clearMarvelEntry(){
+  if(marvelTimer!==null)clearTimeout(marvelTimer);
+  marvelTimer=null;marvelTimerId=null;
+  window.stopMarvelVisual?.();
+}
+function queueMarvelEntry(pi,c,continuation){
+  const kind=c.name==='アイアンマン'?'iron':'goblin';
+  const duration=kind==='iron'?IRON_ENTRY_MS:GOBLIN_ENTRY_MS;
+  const targets=kind==='iron'?[]:chooseGoblinTargets(pi);
+  const serial=G.marvelEntrySerial=(G.marvelEntrySerial||0)+1;
+  G.pendingMarvelEntry={id:String(G.matchId)+':marvel:'+serial,kind,owner:pi,driver:activeHumanSeat(),cardId:c.id,continuation,targets,duration,cueDuration:kind==='iron'?IRON_ENTRY_MS:GOBLIN_CUE_MS,endsAt:Date.now()+duration};
+  locked=true;G.actionLocked=true;selected=selectedSpell=previewHandId=null;
+  closeCardZoom();render();
+}
+function syncMarvelEntry(){
+  const e=G?.pendingMarvelEntry;
+  if(!e||G.winner){clearMarvelEntry();return;}
+  try{window.syncMarvelVisual?.(e);}catch(error){console.warn('Marvel visual:',error);window.stopMarvelVisual?.();}
+  if(marvelTimerId===e.id)return;
+  if(marvelTimer!==null)clearTimeout(marvelTimer);
+  marvelTimerId=e.id;
+  const finish=()=>{
+    marvelTimer=null;
+    if(G?.pendingMarvelEntry?.id!==e.id||G.winner){clearMarvelEntry();return;}
+    if(Date.now()<e.endsAt){marvelTimer=setTimeout(finish,e.endsAt-Date.now());return;}
+    window.stopMarvelVisual?.();
+    if(onlineMode&&activeHumanSeat()!==e.driver)return;
+    if(!finishMarvelEntry(e.id))marvelTimer=setTimeout(finish,80);
+  };
+  marvelTimer=setTimeout(finish,Math.max(0,e.endsAt-Date.now()));
+}
+function finishMarvelEntry(id){
+  const e=G?.pendingMarvelEntry;
+  if(!e||e.id!==id||G.winner||Date.now()<e.endsAt)return false;
+  if(onlineMode&&(activeHumanSeat()!==e.driver||!canOperateEffect(e.driver)||!window.DAISHUGO_ONLINE_ADAPTER?.hasCommittedMarvelEntry?.(id)))return false;
+  const expected=e.kind==='iron'?'アイアンマン':'グリーンゴブリン';
+  const entry=G.field.find(x=>x.player===e.owner&&x.card.id===e.cardId&&x.card.name===expected);
+  delete G.pendingMarvelEntry;clearMarvelEntry();locked=false;G.actionLocked=false;
+  if(entry){
+    if(e.kind==='goblin')entry.card.goblinEntryTargets=e.targets;
+    try{continueFollowerPlay(e.owner,entry.card,{...e.continuation,marvelShown:true});}
+    finally{delete entry.card.goblinEntryTargets;}
+  }
   afterAction(e.owner);notifyGameChanged();return true;
 }

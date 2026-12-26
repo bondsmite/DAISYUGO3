@@ -1,0 +1,37 @@
+.marvel-entry{position:fixed;inset:0;z-index:1000045;isolation:isolate;overflow:hidden;pointer-events:auto;touch-action:none;user-select:none}
+.iron-man-scene{background:radial-gradient(ellipse at 50% 45%,#041f2c08,#03061195 100%)}
+.green-goblin-scene{background:radial-gradient(ellipse at 50% 45%,#1827030a,#070b02a0 100%)}
+.marvel-entry>*{position:absolute;left:0;top:0;pointer-events:none;will-change:transform,opacity}
+.marvel-origin{width:100px;height:100px;z-index:5;border-radius:50%;background:radial-gradient(circle,#fff 0%,#9bffffd9 10%,#08bbff50 36%,transparent 70%);filter:drop-shadow(0 0 8px #7beaff)}
+.green-goblin-scene .marvel-origin{background:radial-gradient(circle,#edffa0 0%,#76ff40bf 15%,#48ff2050 38%,transparent 70%);filter:drop-shadow(0 0 14px #60ff32)}
+.marvel-gauntlet{z-index:4;filter:drop-shadow(0 5px 10px #000a) drop-shadow(0 0 10px #55c8ff80);transform-origin:center}
+.marvel-gauntlet-art{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none}
+.marvel-gauntlet-art[hidden],.marvel-gauntlet-fallback[hidden]{display:none!important}
+.marvel-gauntlet-fallback{position:absolute;inset:0;transform:rotate(-10deg)}
+.iron-man-scene .marvel-origin{width:66px;height:66px;z-index:6}
+.armored-palm{width:48%;height:38%;position:absolute;left:26%;top:35%;border:2px solid #d7a555;border-radius:27% 24% 36% 36%;background:linear-gradient(117deg,#621014,#f33d2e 29%,#8d1117 56%,#390a0c 76%,#ff6851);box-shadow:inset 4px 6px 8px #ffd3a877,inset -4px -3px 5px #350608}
+.armored-emitter{position:absolute;width:40%;height:51%;left:30%;top:23%;border-radius:50%;border:3px solid #c7cfeb;background:radial-gradient(circle,#fff 0%,#bdfbff 25%,#08cfff 45%,#234469 64%,#333 73%);box-shadow:0 0 20px #6deeff}
+.armored-wrist{position:absolute;left:29%;top:70%;width:42%;height:29%;border-radius:8px 8px 15% 15%;background:linear-gradient(90deg,#4d0c0e,#d33c32 20%,#c9a567 44%,#7d3519 51%,#661015 75%,#2a090a);border:1px solid #925245}
+.armored-digit{position:absolute;top:8%;width:11%;height:36%;border-radius:40% 40% 18% 18%;border:1px solid #e8b677;transform-origin:bottom center;background:repeating-linear-gradient(0deg,transparent 0 27%,#311514 28% 32%,transparent 33% 60%),linear-gradient(90deg,#4c1010,#f5c479 24%,#bc7e32 60%,#ae2021 88%);box-shadow:inset 1px 3px 4px #fff5,1px 2px 4px #0009}
+.digit-0{left:14%;top:30%;height:24%;transform:rotate(-42deg)}.digit-1{left:29%;transform:rotate(-12deg)}.digit-2{left:43%;top:3%;height:40%;transform:rotate(-2deg)}.digit-3{left:57%;top:7%;transform:rotate(8deg)}.digit-4{left:70%;top:15%;height:31%;transform:rotate(19deg)}
+.marvel-repulsor-beam{height:27px;transform-origin:0 center;z-index:7;filter:drop-shadow(0 0 11px #49defd);background:linear-gradient(90deg,#fff7,#25dfff80 10%,#4ce6ff90 72%,#fff9);border-radius:50%;box-shadow:0 0 25px #29dafa66}
+.marvel-beam-core{position:absolute;height:27%;top:36%;inset-inline:0;background:linear-gradient(90deg,#fff,#e4ffff,#fff);border-radius:50%;box-shadow:0 0 8px 4px #acffff,0 0 22px 8px #0acfff}
+.marvel-beam-stream{position:absolute;inset:15% 0;background:repeating-linear-gradient(104deg,transparent 0 12px,#e5ffffab 15px,#96ffff0a 18px,transparent 30px);animation:marvel-stream .17s linear infinite}
+@keyframes marvel-stream{to{background-position:60px 0}}
+.marvel-impact{width:115px;height:115px;border-radius:50%;z-index:8;mix-blend-mode:screen}
+.iron-impact{background:radial-gradient(circle,#fff 0%,#8fffffe0 13%,#1eb5ff6b 35%,transparent 70%);box-shadow:0 0 22px 3px #67eaff99,inset 0 0 24px #9ff}
+.goblin-impact{background:radial-gradient(circle,#fff4ae 0%,#e6ff2dcb 12%,#54ff28ad 27%,#e3831565 42%,transparent 70%);box-shadow:0 0 22px 3px #81ff4c99,inset 0 0 24px #fdff8c88}
+.marvel-pumpkin{width:clamp(48px,10vmin,96px);aspect-ratio:1;z-index:6;filter:drop-shadow(0 1px 5px #000b) drop-shadow(0 0 12px #b4ff3e85)}
+.marvel-pumpkin-shell{position:absolute;inset:11% 4% 3%;border-radius:46% 46% 46% 46%;border:1px solid #74451a;background:radial-gradient(ellipse at 31% 19%,#fff0a1a8 0,transparent 24%),radial-gradient(ellipse at 40% 44%,#ffb743 0,#ed7020 45%,#773313 82%,#3d170a 100%);box-shadow:inset 0 -8px 13px #311400ad,inset 0 2px 4px #ffc475,0 0 0 1px #9d4816}
+.marvel-pumpkin-shell:before,.marvel-pumpkin-shell:after{content:"";position:absolute;inset:1% 14%;border-left:2px solid #7d361d99;border-right:2px solid #8d3d17bd;border-radius:46%;box-shadow:inset 3px 0 3px #ffc76a90,inset -3px 0 5px #48180576}
+.marvel-pumpkin-shell:after{inset:1% 32%;filter:brightness(1.12)}
+.pumpkin-stem{position:absolute;z-index:2;top:-16%;left:43%;width:13%;height:21%;border-radius:32% 40% 14% 14%;transform:rotate(12deg);background:linear-gradient(90deg,#183f12,#b2bc60 38%,#525d20 71%,#101e0c);box-shadow:0 1px 3px #2a1605}
+.pumpkin-eye,.pumpkin-mouth{position:absolute;z-index:3;background:linear-gradient(160deg,#ffffa0,#9eff26 57%,#dbff37);filter:drop-shadow(0 0 3px #b2ff2a) drop-shadow(0 0 1px #293505)}
+.pumpkin-eye{top:33%;width:24%;height:24%;clip-path:polygon(0 0,100% 47%,22% 100%);border-radius:2px}
+.pumpkin-eye.left{left:18%;transform:rotate(9deg)}.pumpkin-eye.right{right:18%;transform:scaleX(-1) rotate(9deg)}
+.pumpkin-mouth{left:19%;right:19%;top:56%;height:27%;clip-path:polygon(0 3%,22% 33%,33% 11%,43% 52%,62% 23%,75% 51%,100% 0,86% 78%,67% 95%,56% 68%,41% 100%,20% 64%,7% 64%)}
+.pumpkin-trail{height:11px;transform-origin:0 center;background:linear-gradient(90deg,transparent,#90ff3866 35%,#f0ff89 100%);border-radius:100%;filter:blur(1px) drop-shadow(0 0 4px #8cff25);z-index:5}
+@media(prefers-reduced-motion:reduce){.marvel-beam-stream{animation:none}}
+
+.marvel-pumpkin-art{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none}
+.marvel-pumpkin-art[hidden],.marvel-pumpkin-shell[hidden]{display:none!important}
