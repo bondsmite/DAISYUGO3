@@ -542,6 +542,7 @@ function newGame() {
   clearMagnetoEntry();
   clearInfinityEntry(false);
   clearPantherEntry(false);
+  clearFrierenEntry();
   clearBocchiEntry(false);
   stopDeckBuilderBgm(true,false);
   clearShikiScene();
@@ -950,7 +951,7 @@ function canPlayBase(c, p, candidateTop=null) {
   return false;
 }
 function render() {
-  if(!G){clearMagnetoEntry();clearInfinityEntry(false);clearPantherEntry(false);clearBocchiEntry(false);}
+  if(!G){clearMagnetoEntry();clearInfinityEntry(false);clearPantherEntry(false);clearBocchiEntry(false);clearFrierenEntry();}
   syncShikiPresentation();
   syncLibraPresentation();
   if(G?.winner)doomReview();
@@ -1220,6 +1221,7 @@ function render() {
   syncMagnetoEntry();
   syncInfinityEntry();
   syncPantherEntry();
+  syncFrierenEntry();
   notifyGameChanged();
 }
 let selectedMadokaId = null;
@@ -2048,7 +2050,7 @@ function playCard() {
     (locked || G?.initialLeadPending || window.DAISHUGO_ONLINE_ADAPTER?.busy)
   )
     return;
-  if (!G || G.winner || G.pendingExcelChoice || G.pendingSpellAnnouncement || G.pendingMagnetoEntry || G.pendingInfinityEntry || G.pendingPantherEntry || G.pendingBocchiEntry) return;
+  if (!G || G.winner || G.pendingExcelChoice || G.pendingSpellAnnouncement || G.pendingMagnetoEntry || G.pendingInfinityEntry || G.pendingPantherEntry || G.pendingBocchiEntry || G.pendingFrierenEntry) return;
   if (sunrakuState) {
     document.getElementById("notice").textContent =
       "サンラクの効果処理中です。選択を完了してください。";
@@ -3685,7 +3687,7 @@ function playAllMightEffectSound() {
   }
 }
 function doPlay(pi, idx, spellId = null, effectPlay = false) {
-  if(G.pendingSpellAnnouncement||G.pendingMagnetoEntry||G.pendingInfinityEntry||G.pendingPantherEntry||G.pendingBocchiEntry)return false;
+  if(G.pendingSpellAnnouncement||G.pendingMagnetoEntry||G.pendingInfinityEntry||G.pendingPantherEntry||G.pendingBocchiEntry||G.pendingFrierenEntry)return false;
   const announcingPlayer=G.players[pi], announcingCard=announcingPlayer?.hand[idx];
   const announcingSpell=announcingPlayer?.hand.find(x=>x.id===spellId);
   if(!announcingCard)return false;
@@ -3976,10 +3978,13 @@ function doPlay(pi, idx, spellId = null, effectPlay = false) {
   }
   return continueFollowerPlay(pi,c,{allMightBelow,allMightFlowTrigger,buttercupFreeCostAtPlay});
 }
-function continueFollowerPlay(pi,c,{allMightBelow,allMightFlowTrigger,buttercupFreeCostAtPlay,pantherShown}={}){
+function continueFollowerPlay(pi,c,{allMightBelow,allMightFlowTrigger,buttercupFreeCostAtPlay,pantherShown,frierenShown}={}){
   const p=G.players[pi];
   if(c.name==='ブラックパンサー'&&!pantherShown){
     queuePantherEntry(pi,c,{allMightBelow,allMightFlowTrigger,buttercupFreeCostAtPlay});return true;
+  }
+  if(c.name==='フリーレン'&&!frierenShown){
+    queueFrierenEntry(pi,c,{allMightBelow,allMightFlowTrigger,buttercupFreeCostAtPlay});return true;
   }
   beginFollowerEffect(pi,c);
   if (
@@ -4564,7 +4569,7 @@ function pass() {
   } else afterAction(activeHumanSeat());
 }
 function doPass(pi) {
-  if(G.pendingMagnetoEntry||G.pendingInfinityEntry||G.pendingPantherEntry||G.pendingBocchiEntry)return false;
+  if(G.pendingMagnetoEntry||G.pendingInfinityEntry||G.pendingPantherEntry||G.pendingBocchiEntry||G.pendingFrierenEntry)return false;
   let p = G.players[pi];
   if(p.human && G.field.length && G.players.some(x=>x.doomAI) && doomPower(G.field.at(-1).card)>=6){const stats=doomStats(p);stats.highPass=(stats.highPass||0)+1;}
   p.passed = true;
@@ -4582,7 +4587,7 @@ function doPass(pi) {
   return false;
 }
 function flow(flowPlayer) {
-  if(G.pendingBocchiEntry)return;
+  if(G.pendingBocchiEntry||G.pendingFrierenEntry)return;
   const fairy=G.field.some(e=>e.player===flowPlayer && e.card.name==='ティンカーベル');
   const top=G.field.at(-1);
   const homura=top && top.player===flowPlayer && top.card.name==='暁美ほむら' && !top.card.homuraFlowDecided && !top.card.avaReturn ? top : null;
@@ -6340,6 +6345,7 @@ document.getElementById("returnMenuBtn").addEventListener("click", () => {
   clearMagnetoEntry();
   clearInfinityEntry(false);
   clearPantherEntry(false);
+  clearFrierenEntry();
   clearBocchiEntry(false);
   stopDeckBuilderBgm(true,false);
   clearShikiScene();
@@ -8425,4 +8431,49 @@ function finishBocchiEntry(id){
   render();
   if(isCpuTurn()&&!hasPendingEffect())cpuLoop();
   notifyGameChanged();return true;
+}
+
+
+// OB6: Frieren's entry is a shared, timed phase. Unlike other cut-ins, the existing battle BGM is untouched.
+// Original supplied MP3 container duration 1.044898s, rounded up to the nearest millisecond.
+const FRIEREN_ENTRY_MS=1045;
+let frierenTimer=null,frierenTimerId=null;
+function clearFrierenEntry(){
+  if(frierenTimer!==null)clearTimeout(frierenTimer);
+  frierenTimer=null;frierenTimerId=null;
+  window.stopFrierenVisual?.();
+}
+function queueFrierenEntry(pi,c,continuation){
+  const serial=G.frierenEntrySerial=(G.frierenEntrySerial||0)+1;
+  G.pendingFrierenEntry={id:String(G.matchId)+':frieren:'+serial,owner:pi,driver:activeHumanSeat(),cardId:c.id,continuation,duration:FRIEREN_ENTRY_MS,endsAt:Date.now()+FRIEREN_ENTRY_MS};
+  locked=true;G.actionLocked=true;selected=selectedSpell=previewHandId=null;
+  closeCardZoom();render();
+}
+function syncFrierenEntry(){
+  const e=G?.pendingFrierenEntry;
+  if(!e||G.winner){clearFrierenEntry();return;}
+  try{window.syncFrierenVisual?.(e);}catch(error){console.warn('Frieren visual:',error);window.stopFrierenVisual?.();}
+  if(frierenTimerId===e.id)return;
+  if(frierenTimer!==null)clearTimeout(frierenTimer);
+  frierenTimerId=e.id;
+  const finish=()=>{
+    frierenTimer=null;
+    if(G?.pendingFrierenEntry?.id!==e.id||G.winner){clearFrierenEntry();return;}
+    if(Date.now()<e.endsAt){frierenTimer=setTimeout(finish,e.endsAt-Date.now());return;}
+    // Remove the scene at its deadline even if a remote commitment is delayed.
+    // Only the authoritative seat may advance the card effect and the match.
+    window.stopFrierenVisual?.();
+    if(onlineMode&&activeHumanSeat()!==e.driver)return;
+    if(!finishFrierenEntry(e.id))frierenTimer=setTimeout(finish,80);
+  };
+  frierenTimer=setTimeout(finish,Math.max(0,e.endsAt-Date.now()));
+}
+function finishFrierenEntry(id){
+  const e=G?.pendingFrierenEntry;
+  if(!e||e.id!==id||G.winner||Date.now()<e.endsAt)return false;
+  if(onlineMode&&(activeHumanSeat()!==e.driver||!canOperateEffect(e.driver)||!window.DAISHUGO_ONLINE_ADAPTER?.hasCommittedFrierenEntry?.(id)))return false;
+  const entry=G.field.find(x=>x.player===e.owner&&x.card.id===e.cardId&&x.card.name==='フリーレン');
+  delete G.pendingFrierenEntry;clearFrierenEntry();locked=false;G.actionLocked=false;
+  if(entry)continueFollowerPlay(e.owner,entry.card,{...e.continuation,frierenShown:true});
+  afterAction(e.owner);notifyGameChanged();return true;
 }

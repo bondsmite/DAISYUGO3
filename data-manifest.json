@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": "28a60065a1cad04cd805c70e9aa2990998ba4480d86eb296be5a4719acbd2664",
+  "revision": "96715f9ab0749d9c75c5caff33ef300abfa95cde1b18529423454210c0f2b870",
   "files": [
     {
       "path": "effects1/allmight-effect.css",
@@ -83,9 +83,19 @@
       "sha256": "130b1e2b1af67f6be3f3d983ef143e7839618a79f354511e36ff644190bdfaa0"
     },
     {
+      "path": "effects1/frieren-entry.css",
+      "size": 336,
+      "sha256": "151fb0be7f68cdef731d801be0482bc026598e6256f07a16cb5cf4c8ae4e690a"
+    },
+    {
+      "path": "effects1/frieren-entry.js",
+      "size": 1588,
+      "sha256": "5df4691bb3183a82f12ce68378497cf5544f0675a7bbf2002e172b77252620f9"
+    },
+    {
       "path": "effects1/game-engine.js",
-      "size": 380307,
-      "sha256": "1eb772242a8d2418e84bce52a5b5d2d9e2d7e05f7ec72d726c3aa4d50b0601c6"
+      "size": 383072,
+      "sha256": "d2ebcc7d1a417b26eb7ffe6bb312a60f834a3d554d16f9956a5c62e87696be32"
     },
     {
       "path": "effects1/gas-entry.css",
@@ -189,8 +199,8 @@
     },
     {
       "path": "effects1/online-adapter.js",
-      "size": 26413,
-      "sha256": "d4e260050797fac1bac79d2f25e8dc04ae7257fba11dedd0d478fe33b84243dc"
+      "size": 26616,
+      "sha256": "4aaf34e295eff6fec52a6687a235036f44b4631bf442cdf4a5621d682966f6b9"
     },
     {
       "path": "effects1/online-animations.js",
@@ -214,8 +224,8 @@
     },
     {
       "path": "effects1/reliable-audio.js",
-      "size": 9358,
-      "sha256": "286bcdaf45fce21a76522fb16937eed074e77e15aa8067f3eda62bcae2de1aaf"
+      "size": 9378,
+      "sha256": "215e365222022e57887807055f37dd64126df5d4570279eefc240559e39190a6"
     },
     {
       "path": "effects1/sailor-details.js",
@@ -508,6 +518,16 @@
       "sha256": "c2404c0faf12d622a96dfd85ae61788735e5a03683e780b907273dc5dadc9b4a"
     },
     {
+      "path": "effects4/frieren-entry.mp3",
+      "size": 25844,
+      "sha256": "e91e573bb9863bc7635733a5245aee7a5abc1c9b2dd66b0d5c29f260390da87b"
+    },
+    {
+      "path": "effects4/frieren-entry.webp",
+      "size": 85958,
+      "sha256": "4dddecd6bb4cc0fe93f8cbe617c5ce9f6ca44a7bd7c1d61d509e84427c8b3864"
+    },
+    {
       "path": "effects4/gas-ellie-bgm.mp3",
       "size": 4192466,
       "sha256": "a7669b5c672db14eefda202b7902e7b64f5683cd0f962f6f2fe74cade08641d8"
@@ -779,8 +799,8 @@
     },
     {
       "path": "index.html",
-      "size": 56027,
-      "sha256": "71a9866504e688fe8ddd88c62be745b2bf689167e4e895a22ef93f22f4ab6c03"
+      "size": 56167,
+      "sha256": "dd90b30c88fff88a7dcc8eab632a11949e205cf5987df52160b05cea882e82df"
     },
     {
       "path": "manifest.webmanifest",
@@ -789,13 +809,13 @@
     },
     {
       "path": "online-mode-4.html",
-      "size": 54101,
-      "sha256": "38e6e0d217886cad7318bfcf50019f59948526d8895cee1fa71e692260718c06"
+      "size": 54241,
+      "sha256": "e4d4725dd94d4ea63afb4fdc91113d19235900d5ccae6ef29c2ee7818235791e"
     },
     {
       "path": "online-mode.html",
-      "size": 53772,
-      "sha256": "9051c7f850bdb80d0278b442964c93f5504a802a500a3859000d6c6a2a2a02a1"
+      "size": 53912,
+      "sha256": "6e7912c2aa254bcd4aa515e6249b1e6698a9745afa40777c8109de33b704edc9"
     },
     {
       "path": "pwa/app-icon-180.png",

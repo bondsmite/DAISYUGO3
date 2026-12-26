@@ -407,7 +407,7 @@
     return (
       (resolving && host) ||
       (b.resultPresentation?.active && b.resultPresentation.driver===seat) ||
-      (b.pendingBocchiEntry ? b.pendingBocchiEntry.driver === seat : b.pendingPantherEntry ? b.pendingPantherEntry.driver === seat : b.pendingInfinityEntry ? b.pendingInfinityEntry.driver === seat : b.pendingMagnetoEntry ? b.pendingMagnetoEntry.driver === seat : b.pendingShikiEntry ? b.pendingShikiEntry.driver === seat : b.pendingConanEntry ? b.pendingConanEntry.driver === seat : b.pendingLemonChains ? b.pendingLemonChains.driver === seat : b.pendingHomuraRewind ? b.pendingHomuraRewind.driver === seat : b.pendingExcelChoice ? b.pendingExcelChoice.owner === seat : b.current === seat) ||
+      (b.pendingFrierenEntry ? b.pendingFrierenEntry.driver === seat : b.pendingBocchiEntry ? b.pendingBocchiEntry.driver === seat : b.pendingPantherEntry ? b.pendingPantherEntry.driver === seat : b.pendingInfinityEntry ? b.pendingInfinityEntry.driver === seat : b.pendingMagnetoEntry ? b.pendingMagnetoEntry.driver === seat : b.pendingShikiEntry ? b.pendingShikiEntry.driver === seat : b.pendingConanEntry ? b.pendingConanEntry.driver === seat : b.pendingLemonChains ? b.pendingLemonChains.driver === seat : b.pendingHomuraRewind ? b.pendingHomuraRewind.driver === seat : b.pendingExcelChoice ? b.pendingExcelChoice.owner === seat : b.current === seat) ||
       (host && !b.players[b.pendingExcelChoice?.owner ?? b.current].human)
     );
   }
@@ -704,6 +704,7 @@
     window.stopHomuraRewind?.();
     clearPantherEntry(false);
     clearBocchiEntry(false);
+    clearFrierenEntry();
     stopDeckBuilderBgm(true,false);
     stopGameBgms();
     $("olLeave").classList.add("ol-hidden");
@@ -722,6 +723,7 @@
     status("ルームから退出しました。");
   }
   window.DAISHUGO_ONLINE_ADAPTER = {
+    hasCommittedFrierenEntry(id){return !busy && !!base && JSON.parse(base.state).pendingFrierenEntry?.id===id;},
     hasCommittedBocchiEntry(id){return !busy && !!base && JSON.parse(base.state).pendingBocchiEntry?.id===id;},
     hasCommittedPantherEntry(id){return !busy && !!base && JSON.parse(base.state).pendingPantherEntry?.id===id;},
     hasCommittedInfinityEntry(id){return !busy && !!base && JSON.parse(base.state).pendingInfinityEntry?.id===id;},
